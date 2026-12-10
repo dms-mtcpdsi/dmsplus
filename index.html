@@ -204,9 +204,12 @@ table.t{border-collapse:collapse;width:100%;font-size:13px}
 .xov{z-index:40}.xlwrap{background:#fff}.xl{border-collapse:collapse;table-layout:fixed;font-family:Calibri,Carlito,Arial,sans-serif;color:#000}.xl td{padding:0 3px;overflow:hidden;line-height:1.15}.pdfp img{display:block;width:100%;height:auto;border:1px solid #bbb;margin:0 0 10px}.xprev{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;color:#111;margin:12px 0;max-height:calc(100vh - 190px);padding:6px}
 .xbar{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;padding:10px 0;background:var(--bg)}.btn.pri{background:var(--sky);color:#fff;border-color:var(--sky)}
 .dmsx{border-collapse:collapse;font:10px Calibri,Carlito,Arial,sans-serif}.dmsx td{min-width:150px;max-width:150px;height:14px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmsx td:first-child{min-width:170px}.dmsx .s1{background:#1f4e78;color:#fff;font-weight:700}.dmsx .s2{background:#fff2cc}.dmsx .s3{font-weight:700}
+.login .btns .btn{min-height:38px;padding:6px 18px;font-size:14px;border-radius:9px}.pwwrap{position:relative;display:block;flex:1}.pwwrap .inp{padding-right:44px}.pwwrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;border-radius:8px;padding:0;cursor:pointer}.pwwrap .eye:hover{color:var(--ink,#222);background:var(--soft)}.pwwrap .eye svg{width:20px;height:20px}
+.cbx{position:relative}.cbx .inp{padding-right:44px}.cbx .cbtn{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;border-radius:8px;padding:0;cursor:pointer}.cbx .cbtn svg{width:18px;height:18px}.clist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;margin:0;padding:4px;list-style:none;max-height:220px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0002}.clist[hidden]{display:none}.clist li{padding:9px 10px;border-radius:7px;font-size:15px;color:#222;cursor:pointer}.clist li:hover,.clist li.hl{background:var(--soft)}.clist li.on{font-weight:600;color:var(--sky)}.clist li.none{color:var(--mut);cursor:default}
+.temppw{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.temppw code{font-size:20px;letter-spacing:1px;user-select:all}
 .login{max-width:420px;margin:40px auto}.login h2{font-size:26px;margin:0 0 4px}.pwrow{display:flex;gap:8px;align-items:center}.pwrow .inp{flex:1}.err{color:var(--bad);background:#fdecec;border:1px solid #f5b5b5;border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}.demo{margin-top:16px;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid #ecd48a;font-size:13px;color:#5b4a10}.demo code{background:#fff;padding:1px 5px;border-radius:5px}
 .mdlbg{position:fixed;inset:0;background:#0008;z-index:35;display:grid;place-items:center;padding:16px}.mbox{width:min(460px,100%);max-height:92vh;overflow:auto}.mbox h3{font-size:20px;margin:0 0 10px}.mbox .f{display:grid;gap:4px;font-size:14px}.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}.kv span{color:var(--mut)}.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
-.userchip{border:1px solid #d9e2ec;background:#fff;border-radius:99px;padding:6px 14px;font:600 13px Inter,sans-serif;color:#333;min-height:36px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.userchip:hover{border-color:var(--sky)}.rec.inactive{opacity:.55}code.pw{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:13px}
+.userchip{border:1px solid #d9e2ec;background:#fff;border-radius:99px;padding:6px 14px;font:600 13px Inter,sans-serif;color:#333;min-height:36px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.userchip:hover{border-color:var(--sky)}.rec.inactive>.k,.rec.inactive>div:not(.btns){opacity:.5}code.pw{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:13px}
 .srch{position:relative;max-width:420px;margin:0 0 12px}.srch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}.srch .inp{width:100%;padding-left:38px}.steps .kindlbl{align-self:center;font:600 14px Outfit,sans-serif;color:var(--skyd);padding:0 4px;white-space:nowrap}
 .fr2 .app{font:600 14px Outfit,Inter,sans-serif}
 .pin .hint{font-size:12px;color:var(--mut)}
@@ -237,7 +240,7 @@ const EN = {
 'Masuk':'Sign in','Gunakan akun yang diberikan Admin.':'Use the account given by your Admin.','Password':'Password','Lupa password?':'Forgot password?','Lupa password':'Forgot password','Lihat':'Show','Sembunyikan':'Hide','Kirim permintaan':'Send request','Permintaan terkirim':'Request sent','Ganti password':'Change password','Ganti password Anda':'Change your password','Password lama':'Old password','Password baru (min. 6 karakter)':'New password (min. 6 characters)','Ulangi password baru':'Repeat new password','Simpan password':'Save password','Password baru tidak sama.':'New passwords do not match.','Password diganti.':'Password changed.','Keluar':'Sign out','Peran':'Role','Sinkron terakhir':'Last sync','Sinkron sekarang':'Sync now','Akun':'Account',
 'Ada {n} data yang belum terkirim. Data tetap aman di perangkat dan dikirim setelah Anda masuk lagi dengan akun ini. Keluar?':'{n} items have not been sent. They stay safe on this device and are sent after you sign in again with this account. Sign out?',
 'Mode demo (belum terhubung ke server). Akun contoh:':'Demo mode (not connected to a server). Sample accounts:','Masukkan username Anda. Jika akun punya email, password sementara dikirim ke email. Jika tidak, Admin akan menerima permintaan dan memberi tahu password Anda.':'Enter your username. If the account has an email, a temporary password is emailed. Otherwise the Admin receives a request and tells you your password.','Demi keamanan, ganti password sementara Anda dengan yang baru.':'For safety, replace your temporary password with a new one.','Password sementara dikirim ke email akun tersebut.':'A temporary password was sent to that account\'s email.','Jika akun terdaftar, Admin sudah menerima permintaan Anda. Hubungi Admin untuk password baru.':'If the account exists, the Admin received your request. Contact the Admin for a new password.',
-'Memuat akun…':'Loading accounts…','{n} akun':'{n} accounts','{n} permintaan lupa password':'{n} forgot-password requests','Muat ulang':'Reload','Tambah akun':'Add account','Edit akun':'Edit account','Nonaktif':'Inactive','Minta reset password':'Asked for password reset','Wajib ganti':'Must change','Login terakhir':'Last login','Selesai':'Done','Nama':'Name','Nama rig (tampil di form)':'Rig name (shown on forms)','opsional, untuk reset otomatis':'optional, for automatic reset','kosongkan jika tidak diubah':'leave empty to keep','Acak':'Random','Akun aktif':'Active account','Akun disimpan.':'Account saved.','Akun dihapus.':'Account deleted.','Hapus akun "{u}"? Data rig-nya di Sheet tetap ada.':'Delete account "{u}"? The rig\'s data stays in the Sheet.','Semua rig':'All rigs',
+'Memuat akun…':'Loading accounts…','Reset password':'Reset password','Reset password "{u}"? Password lama diganti password sementara, dan pengguna wajib menggantinya saat masuk.':'Reset password for "{u}"? The old password is replaced by a temporary one and the user must change it on next sign-in.','Password sementara':'Temporary password','Berikan password ini kepada "{u}". Password hanya tampil sekali, dan pengguna wajib menggantinya saat masuk.':'Give this password to "{u}". It is shown only once, and the user must change it on sign-in.','Salin':'Copy','Tersalin':'Copied','Cari nama rig…':'Search rig name…','Pilih nama rig dari daftar.':'Choose a rig name from the list.','Tidak ada rig yang cocok.':'No matching rig.','Buka daftar':'Open list','Untuk mengganti password, pakai tombol Reset password di daftar akun.':'To change a password, use the Reset password button in the account list.','Password awal (pengguna wajib menggantinya saat masuk pertama)':'Initial password (the user must change it on first sign-in)','{n} akun':'{n} accounts','{n} permintaan lupa password':'{n} forgot-password requests','Muat ulang':'Reload','Tambah akun':'Add account','Edit akun':'Edit account','Nonaktif':'Inactive','Minta reset password':'Asked for password reset','Wajib ganti':'Must change','Login terakhir':'Last login','Selesai':'Done','Nama':'Name','Nama rig (tampil di form)':'Rig name (shown on forms)','opsional, untuk reset otomatis':'optional, for automatic reset','kosongkan jika tidak diubah':'leave empty to keep','Acak':'Random','Akun aktif':'Active account','Akun disimpan.':'Account saved.','Akun dihapus.':'Account deleted.','Hapus akun "{u}"? Data rig-nya di Sheet tetap ada.':'Delete account "{u}"? The rig\'s data stays in the Sheet.','Semua rig':'All rigs',
 
 'Simpan Draft':'Save Draft','Simpan Draft & lanjut jam berikutnya':'Save Draft & next hour','Simpan Final':'Save Final','Masih ada {n} bagian yang belum diisi. Simpan sebagai final?':'{n} parts are still empty. Save as final?','Tersimpan sebagai final.':'Saved as final.','Draft tersimpan (jam {t}).':'Draft saved ({t}).','Draft tersimpan · progres {p}%':'Draft saved · progress {p}%','Draft':'Draft','Final':'Final','Lanjutkan isi':'Continue filling','Semua status':'All statuses','draft belum selesai':'unfinished drafts',
 'Halaman':'Page',
@@ -371,14 +374,17 @@ const DB = {
 
 /* ---------- storage (offline-first: local first, queue, sync) ---------- */
 async function saveRec(r) {
-  r = JSON.parse(JSON.stringify(r)); r.updatedAt = Date.now(); r.by = S.user.username; r.acct = S.user.username; r.rigName = S.user.rig || S.user.username;
+  r = JSON.parse(JSON.stringify(r)); r.updatedAt = Date.now(); r.by = S.user.username;
+  const foreign = S.user.role === 'admin' && r.acct && r.acct !== S.user.username;   /* admin editing another rig's entry keeps its owner */
+  if (!foreign) { r.acct = S.user.username; r.rigName = S.user.rig || S.user.username; }
   S.recs[r.id] = r; ls.del(dk(r.id));
   await DB.put('entries', r); await DB.put('outbox', { id: r.id, op: 'save' }); scheduleSync(600); updSync();
   return r;
 }
-async function delRec(id) { delete S.recs[id]; await DB.del('entries', id); await DB.put('outbox', { id, op: 'del' }); scheduleSync(600); updSync(); }
-const canEdit = () => !!S.user && S.user.role === 'rig';
-const SECS = { rig: ['isi', 'riwayat', 'pustaka'], spv: ['riwayat', 'pustaka'], admin: ['akun', 'riwayat', 'pustaka'] };
+async function delRec(id) { const ac = S.recs[id] && S.recs[id].acct; delete S.recs[id]; await DB.del('entries', id); await DB.put('outbox', { id, op: 'del', acct: ac }); scheduleSync(600); updSync(); }
+const canEdit = () => !!S.user && (S.user.role === 'rig' || S.user.role === 'admin');
+const seeAll = () => !!S.user && S.user.role !== 'rig';
+const SECS = { rig: ['isi', 'riwayat', 'pustaka'], spv: ['riwayat', 'pustaka'], admin: ['isi', 'riwayat', 'pustaka', 'akun'] };
 const homeSec = () => SECS[S.user.role][0];
 const ROLE_L = { rig: 'Rig', spv: 'Supervisor', admin: 'Admin' };
 function setSync(k, v) { S.sync = [k, v]; const el = $('#sync'); if (el) el.textContent = t(k, v) + (API.demo ? ' · ' + t('Mode demo') : ''); }
@@ -399,21 +405,24 @@ async function syncNow() {
     if (canEdit()) {
       const box = await DB.all('outbox');
       const saves = box.filter(o => o.op === 'save'); const dels = box.filter(o => o.op === 'del');
+      const me = S.user.username; const raw = (id, ac) => ac && ac !== me && id.indexOf(ac + '~') === 0 ? id.slice(ac.length + 1) : id;
       for (let i = 0; i < saves.length; i += 25) {
         const part = saves.slice(i, i + 25); const entries = []; for (const o of part) { const e = await DB.get('entries', o.id); if (e) entries.push(e); else await DB.del('outbox', o.id); }
-        if (entries.length) { await API.call('save', { token: S.token, entries }); for (const e of entries) { const cur = await DB.get('entries', e.id); if (cur && cur.updatedAt === e.updatedAt) await DB.del('outbox', e.id); } }
+        const groups = {}; entries.forEach(e => { const ac = e.acct && e.acct !== me ? e.acct : ''; (groups[ac] = groups[ac] || []).push(e); });
+        for (const ac in groups) { const payload = { token: S.token, entries: groups[ac].map(e => Object.assign({}, e, { id: raw(e.id, ac) })) }; if (ac) payload.acct = ac; await API.call('save', payload); }
+        for (const e of entries) { const cur = await DB.get('entries', e.id); if (cur && cur.updatedAt === e.updatedAt) await DB.del('outbox', e.id); }
       }
-      for (const o of dels) { await API.call('del', { token: S.token, id: o.id }); await DB.del('outbox', o.id); }
+      for (const o of dels) { const ac = o.acct && o.acct !== me ? o.acct : ''; const payload = { token: S.token, id: raw(o.id, ac) }; if (ac) payload.acct = ac; await API.call('del', payload); await DB.del('outbox', o.id); }
     }
     let since = (await DB.get('meta', 'lastPull')); since = since ? since.v : 0; let more = true;
     const pend = new Set((await DB.all('outbox')).map(o => o.id));
     while (more) {
       const j = await API.call('pull', { token: S.token, since, rig: 'all', limit: 300 });
       for (const e of j.entries) {
-        const own = S.user.role === 'rig'; const id = own ? e.id : e.acct + '~' + e.id; since = Math.max(since, e.srvUpdated || 0);
-        if (own && pend.has(id)) continue;
+        const own = e.acct === S.user.username; const id = own ? e.id : e.acct + '~' + e.id; since = Math.max(since, e.srvUpdated || 0);
+        if (pend.has(id)) continue;
         if (e.deleted) { if (S.recs[id]) { delete S.recs[id]; changed = true; } await DB.del('entries', id); continue; }
-        const cur = S.recs[id]; if (own && cur && (cur.updatedAt || 0) > (e.updatedAt || 0)) continue;
+        const cur = S.recs[id]; if (canEdit() && cur && (cur.updatedAt || 0) > (e.updatedAt || 0)) continue;
         e.id = id; if (!own) e.rigName = e.rigName; S.recs[id] = e; await DB.put('entries', e); changed = true;
       }
       more = j.more; await DB.put('meta', { k: 'lastPull', v: since });
@@ -442,10 +451,13 @@ function logout(expired) {
   if (expired === true) return go_();
   DB.all('outbox').then(b => b.length ? confirmBox(t('Ada {n} data yang belum terkirim. Data tetap aman di perangkat dan dikirim setelah Anda masuk lagi dengan akun ini. Keluar?', { n: b.length }), go_) : go_());
 }
+const ICON_EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', ICON_EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2M9.9 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.1-.9"/></svg>';
+const pwField = (name, o = {}) => { const show = !!o.show; return `<span class="pwwrap"><input class="inp" name="${name}" type="${show ? 'text' : 'password'}" autocomplete="${o.ac || 'current-password'}" value="${esc(o.val || '')}" ${o.req === false ? '' : 'required'}><button type="button" class="eye" data-eye aria-label="${t(show ? 'Sembunyikan' : 'Lihat')}" title="${t(show ? 'Sembunyikan' : 'Lihat')}">${show ? ICON_EYE_OFF : ICON_EYE}</button></span>`; };
+const RIGS = ["PDSI #01.2/N80B-M", "PDSI #04.3/N110-M", "PDSI #05.2/OW760-M", "PDSI #07.1/FD350-M", "PDSI #08.1/H40D-M", "PDSI #09.2/N80UE-E", "PDSI #10.2/D700-M", "PDSI #11.2/N80B-M", "PDSI #12.3/N110-M", "PDSI #13.1/H40D-M", "PDSI #15.3/N110-M", "PDSI #16.2/NT45-M", "PDSI #17.2/NT45-M", "PDSI #18.2/LTO650-M", "PDSI #19.1/LTO350-M", "PDSI #20.2/EMSCOD2-M", "PDSI #21.2/OW700-M", "PDSI #22.2/OW700-M", "PDSI #23.1/CWKT210-M", "PDSI #24.1/CWKT210-M", "PDSI #25.2/LTO750-M", "PDSI #26.1/H25CD-M", "PDSI #28.2/D1000-E", "PDSI #29.3/D1500-E", "PDSI #30.2/D1000-E", "PDSI #31.3/D1500-E", "PDSI #32.2/N80UE-E", "PDSI #33.1/IDECO-H35-M", "PDSI #34.1/IDECO-H35-M", "PDSI #35.1/IDECO-H35-M", "PDSI #36.1/SKYTOP-650-M", "PDSI #38.2/D1000-E", "PDSI #39.3/D1500-E", "PDSI #40.4/LDW2000-E", "PDSI #41.3/N110UE-E", "PDSI #42.3/D1500-E", "PDSI #43.3/AB1500-E", "PDSI #44.1/PD350-M", "PDSI #45.1/PD350-M", "PDSI #46.1/PD350-M", "PDSI #47.2/PD550-E", "PDSI #48.2/PD550-E", "PDSI #49.2/PD550-M", "PDSI #50.2/PD550-M", "PDSI #51.2/PD550-M", "PDSI #52.2/PD550-M", "PDSI #53.2/750-M", "PDSI #54.2/750-M", "PDSI #55.2/XJ550-M", "PDSI #56.2/XJ550-M", "PDSI #57.1/PD350-E", "PDSI #58.1/PD350-E", "PDSI #59.1/PD350-E", "PDSI #60.1/PD350-E"];
 function vLogin() {
   return `<div class="login card"><h2>${t('Masuk')}</h2><p class="mut" style="margin:0 0 14px">${t('Gunakan akun yang diberikan Admin.')}</p>
   <form id="loginf" autocomplete="on"><label class="f">${t('Username')}<input class="inp" name="username" autocomplete="username" autocapitalize="none" required></label>
-  <label class="f" style="margin-top:10px">${t('Password')}<span class="pwrow"><input class="inp" name="password" type="password" autocomplete="current-password" required><button type="button" class="btn s" data-eye>${t('Lihat')}</button></span></label>
+  <label class="f" style="margin-top:10px">${t('Password')}${pwField('password')}</label>
   <div class="err" id="lerr" hidden></div><div class="btns" style="margin-top:14px"><button class="btn p" type="submit">${t('Masuk')}</button><button class="btn" type="button" data-forgot>${t('Lupa password?')}</button></div></form>
   ${API.demo ? `<div class="demo">${t('Mode demo (belum terhubung ke server). Akun contoh:')}<br><code>admin / admin123</code> · <code>rig-402 / rig123</code> · <code>spv / spv123</code></div>` : ''}</div>`;
 }
@@ -457,9 +469,9 @@ function openForgot() {
 }
 function openPw(forced) {
   mdl(`<h3>${forced ? t('Ganti password Anda') : t('Ganti password')}</h3>${forced ? `<p class="mut">${t('Demi keamanan, ganti password sementara Anda dengan yang baru.')}</p>` : ''}
-  <form id="pwf"><label class="f">${t('Password lama')}<input class="inp" name="old" type="password" autocomplete="current-password" required></label>
-  <label class="f" style="margin-top:10px">${t('Password baru (min. 6 karakter)')}<input class="inp" name="n1" type="password" autocomplete="new-password" required></label>
-  <label class="f" style="margin-top:10px">${t('Ulangi password baru')}<input class="inp" name="n2" type="password" autocomplete="new-password" required></label>
+  <form id="pwf"><label class="f">${t('Password lama')}${pwField('old')}</label>
+  <label class="f" style="margin-top:10px">${t('Password baru (min. 6 karakter)')}${pwField('n1', { ac: 'new-password' })}</label>
+  <label class="f" style="margin-top:10px">${t('Ulangi password baru')}${pwField('n2', { ac: 'new-password' })}</label>
   <div class="err" id="perr" hidden></div><div class="btns" style="margin-top:14px;justify-content:flex-end">${forced ? '' : `<button type="button" class="btn" data-mclose>${t('Batal')}</button>`}<button class="btn p" type="submit">${t('Simpan password')}</button></div></form>`, forced);
 }
 function openAccount() {
@@ -481,23 +493,49 @@ function vAkun() {
   const l = S.users; const rq = l.filter(u => u.resetReq).length;
   let h = `<div class="btns" style="justify-content:space-between;margin-bottom:12px"><div><b style="font-size:18px">${t('{n} akun', { n: l.length })}</b>${rq ? ` <span class="badge w">${t('{n} permintaan lupa password', { n: rq })}</span>` : ''}</div><div class="btns"><button class="btn" data-urefresh>${t('Muat ulang')}</button><button class="btn p" data-uadd>${t('Tambah akun')}</button></div></div>`;
   if (S.usersErr) h += `<div class="err">${esc(S.usersErr)}</div>`;
-  h += '<div class="recs">' + l.map(u => `<div class="rec ${u.active ? '' : 'inactive'}"><span class="k ${u.role === 'rig' ? 't' : ''}">${esc(ROLE_L[u.role]).toUpperCase()}</span><div><b>${esc(u.username)}</b> <small>· ${esc(u.name || '-')}${u.rig ? ' · ' + esc(u.rig) : ''}${u.email ? ' · ' + esc(u.email) : ''}</small><br><small>Password: <code class="pw">${S.showPw[u.username] ? esc(u.password) : '••••••••'}</code> <button class="btn s" data-upw="${esc(u.username)}">${S.showPw[u.username] ? t('Sembunyikan') : t('Lihat')}</button></small> ${u.active ? '' : `<span class="badge b">${t('Nonaktif')}</span>`} ${u.resetReq ? `<span class="badge w">${t('Minta reset password')}</span>` : ''} ${u.mustChange ? `<span class="badge">${t('Wajib ganti')}</span>` : ''}${u.lastLogin ? `<br><small class="mut">${t('Login terakhir')}: ${esc(new Date(+u.lastLogin).toLocaleString())}</small>` : ''}</div><div class="btns"><button class="btn s" data-uedit="${esc(u.username)}">${t('Edit')}</button>${u.resetReq ? `<button class="btn s" data-uclear="${esc(u.username)}">${t('Selesai')}</button>` : ''}<button class="btn s" data-udel="${esc(u.username)}" style="color:var(--bad)">${t('Hapus')}</button></div></div>`).join('') + '</div>';
+  h += '<div class="recs">' + l.map(u => `<div class="rec ${u.active ? '' : 'inactive'}"><span class="k ${u.role === 'rig' ? 't' : ''}">${esc(ROLE_L[u.role]).toUpperCase()}</span><div><b>${esc(u.username)}</b> <small>· ${esc(u.name || '-')}${u.rig ? ' · ' + esc(u.rig) : ''}${u.email ? ' · ' + esc(u.email) : ''}</small><br>${u.active ? '' : `<span class="badge b">${t('Nonaktif')}</span>`} ${u.resetReq ? `<span class="badge w">${t('Minta reset password')}</span>` : ''} ${u.mustChange ? `<span class="badge">${t('Wajib ganti')}</span>` : ''}${u.lastLogin ? `<br><small class="mut">${t('Login terakhir')}: ${esc(new Date(+u.lastLogin).toLocaleString())}</small>` : ''}</div><div class="btns"><button class="btn s" data-uedit="${esc(u.username)}">${t('Edit')}</button><button class="btn s ${u.resetReq ? 'p' : ''}" data-ureset="${esc(u.username)}">${t('Reset password')}</button><button class="btn s" data-udel="${esc(u.username)}" style="color:var(--bad)">${t('Hapus')}</button></div></div>`).join('') + '</div>';
   return h;
 }
 const genPw = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let p = ''; for (let i = 0; i < 8; i++) p += c[Math.floor(Math.random() * c.length)]; return p; };
+const rigBox = v => `<div class="cbx"><input class="inp" name="rig" value="${esc(v)}" placeholder="${t('Cari nama rig…')}" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><button type="button" class="cbtn" data-cbt tabindex="-1" aria-label="${t('Buka daftar')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul class="clist" role="listbox" hidden></ul></div>`;
+function cbFill(cb, all) {
+  const inp = cb.querySelector('input'), ul = cb.querySelector('.clist'); const q = all ? '' : inp.value.trim().toLowerCase();
+  const items = RIGS.filter(x => !q || x.toLowerCase().includes(q));
+  ul.innerHTML = items.length ? items.map(x => `<li role="option" data-v="${esc(x)}" class="${x === inp.value ? 'on' : ''}">${esc(x)}</li>`).join('') : `<li class="none">${t('Tidak ada rig yang cocok.')}</li>`;
+  ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); const on = ul.querySelector('.on'); if (on) ul.scrollTop = on.offsetTop - 60;
+}
+const cbHide = cb => { cb.querySelector('.clist').hidden = true; cb.querySelector('input').setAttribute('aria-expanded', 'false'); };
 function openUser(username) {
-  const u = username ? S.users.find(x => x.username === username) : { username: '', name: '', role: 'rig', rig: '', email: '', active: true, password: '' };
-  mdl(`<h3>${username ? t('Edit akun') : t('Tambah akun')}</h3><form id="userf" data-orig="${esc(username || '')}">
-  <label class="f">Username<input class="inp" name="username" value="${esc(u.username)}" autocapitalize="none" required></label>
-  <label class="f" style="margin-top:10px">${t('Nama')}<input class="inp" name="name" value="${esc(u.name)}"></label>
+  const u = username ? S.users.find(x => x.username === username) : { username: '', name: '', role: 'rig', rig: '', email: '', active: true };
+  mdl(`<h3>${username ? t('Edit akun') : t('Tambah akun')}</h3><form id="userf" data-orig="${esc(username || '')}" data-rig0="${esc(u.rig || '')}" autocomplete="off">
+  <label class="f">Username<input class="inp" name="username" value="${esc(u.username)}" autocapitalize="none" autocomplete="off" required></label>
+  <label class="f" style="margin-top:10px">${t('Nama')}<input class="inp" name="name" value="${esc(u.name)}" autocomplete="off"></label>
   <label class="f" style="margin-top:10px">${t('Peran')}<select class="inp" name="role"><option value="rig" ${u.role === 'rig' ? 'selected' : ''}>Rig</option><option value="spv" ${u.role === 'spv' ? 'selected' : ''}>Supervisor</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option></select></label>
-  <label class="f" style="margin-top:10px" id="rigf">${t('Nama rig (tampil di form)')}<input class="inp" name="rig" value="${esc(u.rig)}" placeholder="PDSI #40.4/LDW2000-E"></label>
-  <label class="f" style="margin-top:10px">Email (${t('opsional, untuk reset otomatis')})<input class="inp" name="email" type="email" value="${esc(u.email)}"></label>
-  <label class="f" style="margin-top:10px">Password${username ? ' (' + t('kosongkan jika tidak diubah') + ')' : ''}<span class="pwrow"><input class="inp" name="password" value="${username ? '' : genPw()}" ${username ? '' : 'required'}><button type="button" class="btn s" data-genpw>${t('Acak')}</button></span></label>
+  <div class="f" style="margin-top:10px" id="rigf"><span>${t('Nama rig (tampil di form)')}</span>${rigBox(u.rig)}</div>
+  <label class="f" style="margin-top:10px">Email (${t('opsional, untuk reset otomatis')})<input class="inp" name="email" type="email" value="${esc(u.email)}" autocomplete="off"></label>
+  ${username ? `<p class="mut" style="margin:12px 0 0;font-size:13px">${t('Untuk mengganti password, pakai tombol Reset password di daftar akun.')}</p>` : `<label class="f" style="margin-top:10px">${t('Password awal (pengguna wajib menggantinya saat masuk pertama)')}<span class="pwrow">${pwField('password', { ac: 'new-password', val: genPw(), show: true })}<button type="button" class="btn s" data-genpw>${t('Acak')}</button></span></label>`}
   <label class="chk"><input type="checkbox" name="active" ${u.active ? 'checked' : ''}> ${t('Akun aktif')}</label>
   <div class="err" id="uerr" hidden></div><div class="btns" style="margin-top:14px;justify-content:flex-end"><button type="button" class="btn" data-mclose>${t('Batal')}</button><button class="btn p" type="submit">${t('Simpan')}</button></div></form>`);
   const rl = $('#userf [name=role]'), rf = $('#rigf'); const sh = () => rf.hidden = rl.value !== 'rig'; rl.onchange = sh; sh();
 }
+function showTempPw(username, pw) {
+  mdl(`<h3>${t('Password sementara')}</h3><p class="mut">${t('Berikan password ini kepada "{u}". Password hanya tampil sekali, dan pengguna wajib menggantinya saat masuk.', { u: username })}</p>
+  <div class="temppw"><code id="tpw">${esc(pw)}</code><button class="btn s" data-copy="${esc(pw)}">${t('Salin')}</button></div>
+  <div class="btns" style="margin-top:14px;justify-content:flex-end"><button class="btn p" data-mclose>${t('Tutup')}</button></div>`);
+}
+document.addEventListener('input', e => { const cb = e.target.closest && e.target.closest('.cbx'); if (cb && e.target.name === 'rig') cbFill(cb, false); });
+document.addEventListener('focusin', e => { const cb = e.target.closest && e.target.closest('.cbx'); if (cb && e.target.name === 'rig') cbFill(cb, RIGS.includes(e.target.value)); });
+document.addEventListener('mousedown', e => {
+  const li = e.target.closest && e.target.closest('.clist li[data-v]'); if (li) { e.preventDefault(); const cb = li.closest('.cbx'); cb.querySelector('input').value = li.dataset.v; cbHide(cb); return; }
+  const bt = e.target.closest && e.target.closest('[data-cbt]'); if (bt) { e.preventDefault(); const cb = bt.closest('.cbx'), ul = cb.querySelector('.clist'); if (ul.hidden) { cb.querySelector('input').focus(); cbFill(cb, true); } else cbHide(cb); return; }
+  document.querySelectorAll('.cbx .clist:not([hidden])').forEach(ul => { if (!ul.closest('.cbx').contains(e.target)) cbHide(ul.closest('.cbx')); });
+});
+document.addEventListener('keydown', e => {
+  const cb = e.target.closest && e.target.closest('.cbx'); if (!cb || e.target.name !== 'rig') return; const ul = cb.querySelector('.clist');
+  if (e.key === 'Escape') { if (!ul.hidden) { e.stopPropagation(); cbHide(cb); } return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (ul.hidden) cbFill(cb, true); const li = [...ul.querySelectorAll('li[data-v]')]; if (!li.length) return; let k = li.findIndex(x => x.classList.contains('hl')); li.forEach(x => x.classList.remove('hl')); k = e.key === 'ArrowDown' ? (k + 1) % li.length : (k - 1 + li.length) % li.length; li[k].classList.add('hl'); li[k].scrollIntoView({ block: 'nearest' }); return; }
+  if (e.key === 'Enter' && !ul.hidden) { const h = ul.querySelector('li.hl') || (ul.querySelectorAll('li[data-v]').length === 1 ? ul.querySelector('li[data-v]') : null); e.preventDefault(); if (h) { e.target.value = h.dataset.v; cbHide(cb); } }
+});
 const fbox = (id, m) => { const e = $(id); if (e) { e.textContent = m; e.hidden = !m; } };
 document.addEventListener('submit', async e => {
   const f = e.target; e.preventDefault(); const q = n => f.elements[n] && f.elements[n].value;
@@ -513,7 +551,8 @@ document.addEventListener('submit', async e => {
     catch (er) { if (er.code === 'auth') return logout(true); fbox('#perr', errMsg(er)); }
   }
   if (f.id === 'userf') {
-    const user = { username: q('username'), name: q('name'), role: q('role'), rig: q('rig'), email: q('email'), password: q('password'), active: f.elements.active.checked };
+    const user = { username: q('username'), name: q('name'), role: q('role'), rig: q('rig'), email: q('email'), active: f.elements.active.checked }; if (!f.dataset.orig) user.password = q('password');
+    if (user.role === 'rig') { const rg = (user.rig || '').trim(); if (!rg) return fbox('#uerr', t('Pilih nama rig dari daftar.')); if (!RIGS.includes(rg) && rg !== f.dataset.rig0) return fbox('#uerr', t('Pilih nama rig dari daftar.')); user.rig = rg; }
     try { const j = await API.call('userSave', { token: S.token, user, originalUsername: f.dataset.orig || undefined }); S.users = j.users; mclose(); render(); toast(t('Akun disimpan.')); }
     catch (er) { if (er.code === 'auth') return logout(true); fbox('#uerr', errMsg(er)); }
   }
@@ -703,7 +742,7 @@ function recRow(r) {
   let sub, extra = '';
   if (r.kind === 'logsheet') sub = t('{a}/{b} jam terisi', { a: filledSlots(f, r).length, b: f.logsheet.times.length });
   else { const iv = E.intervalOf(f, r); sub = t('{i} · progres {p}%', { i: E.ivParts(iv.interval).en, p: Math.round(E.progress(f, r)) }); const n = (r.checks || []).filter(c => c && c.s === 'nok').length; if (n) extra = `<span class="badge b">${t('{n} tidak OK', { n })}</span>`; }
-  return `<div class="rec ${r.status === 'draft' ? 'isdraft' : ''}"><span class="k ${r.kind === 'tasklist' ? 't' : ''}">${r.kind === 'logsheet' ? 'LOG' : 'TASK'}</span><div><b>${esc(f.subject)}</b> <small>· ${esc(f.code)} · ${esc(f.cat)}${r.equipId ? ' · ' + esc(r.equipId) : ''}</small><br><small>${canEdit() ? '' : esc(r.rigName || r.acct || '') + ' · '}${esc(E.dmy(r.date))} · ${esc(sub)} · ${esc(r.personnel || t('tanpa nama'))}</small> ${r.status === 'draft' ? `<span class="badge w">${t('Draft')}</span>` : ''} ${extra}</div><div class="btns"><button class="btn s" data-open="${esc(r.id)}">${t('Lihat')}</button>${canEdit() ? `<button class="btn s" data-edit="${esc(r.id)}">${r.status === 'draft' ? t('Lanjutkan isi') : t('Edit')}</button>` : ''}</div></div>`;
+  return `<div class="rec ${r.status === 'draft' ? 'isdraft' : ''}"><span class="k ${r.kind === 'tasklist' ? 't' : ''}">${r.kind === 'logsheet' ? 'LOG' : 'TASK'}</span><div><b>${esc(f.subject)}</b> <small>· ${esc(f.code)} · ${esc(f.cat)}${r.equipId ? ' · ' + esc(r.equipId) : ''}</small><br><small>${seeAll() ? esc(r.rigName || r.acct || '') + ' · ' : ''}${esc(E.dmy(r.date))} · ${esc(sub)} · ${esc(r.personnel || t('tanpa nama'))}</small> ${r.status === 'draft' ? `<span class="badge w">${t('Draft')}</span>` : ''} ${extra}</div><div class="btns"><button class="btn s" data-open="${esc(r.id)}">${t('Lihat')}</button>${canEdit() ? `<button class="btn s" data-edit="${esc(r.id)}">${r.status === 'draft' ? t('Lanjutkan isi') : t('Edit')}</button>` : ''}</div></div>`;
 }
 function vHome() {
   const start = k => {
@@ -725,7 +764,7 @@ function vRiwayat() {
   const finds = []; list.forEach(r => { if (r.kind !== 'tasklist') return; const f = formBy(r.formKey); const iv = E.intervalOf(f, r); (r.checks || []).forEach((c, k) => { if (c && c.s === 'nok' && iv.tasks[k]) finds.push({ r, f, t: pick(iv.tasks[k].en, iv.tasks[k].id), n: c.n }); }); });
   let h = `<div class="stats"><div class="stat"><b>${list.length}</b><span>${t('entri sesuai filter')}</span></div><div class="stat"><b>${list.filter(r => r.date === today()).length}</b><span>${t('entri hari ini')}</span></div><div class="stat"><b>${list.filter(r => r.date >= wk).length}</b><span>${t('7 hari terakhir')}</span></div><div class="stat"><b>${list.filter(r => r.status === "draft").length}</b><span>${t("draft belum selesai")}</span></div><div class="stat w"><b>${finds.length}</b><span>${t('temuan tidak OK')}</span></div></div>`;
   h += `<div class="filters"><select class="inp" data-fl="kind"><option value="">${t('Semua jenis')}</option><option value="logsheet" ${fl.kind === 'logsheet' ? 'selected' : ''}>Logsheet</option><option value="tasklist" ${fl.kind === 'tasklist' ? 'selected' : ''}>Tasklist</option></select>
-  ${canEdit() ? '' : `<select class="inp" data-fl="acct"><option value="">${t('Semua rig')}</option>${[...new Map(all.map(r => [r.acct, r.rigName || r.acct])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map(([k, v]) => `<option value="${esc(k)}" ${fl.acct === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`}<select class="inp" data-fl="status"><option value="">${t('Semua status')}</option><option value="draft" ${fl.status === 'draft' ? 'selected' : ''}>Draft</option><option value="final" ${fl.status === 'final' ? 'selected' : ''}>Final</option></select>
+  ${!seeAll() ? '' : `<select class="inp" data-fl="acct"><option value="">${t('Semua rig')}</option>${[...new Map(all.map(r => [r.acct, r.rigName || r.acct])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map(([k, v]) => `<option value="${esc(k)}" ${fl.acct === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`}<select class="inp" data-fl="status"><option value="">${t('Semua status')}</option><option value="draft" ${fl.status === 'draft' ? 'selected' : ''}>Draft</option><option value="final" ${fl.status === 'final' ? 'selected' : ''}>Final</option></select>
   <select class="inp" data-fl="subj"><option value="">${t('Semua equipment')}</option>${subs.map(e => `<option value="${esc(e)}" ${fl.subj === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
   <input class="inp" type="date" data-fl="from" value="${esc(fl.from)}" aria-label="${t('Dari tanggal')}"><input class="inp" type="date" data-fl="to" value="${esc(fl.to)}" aria-label="${t('Sampai tanggal')}"><input class="inp" data-fl="q" placeholder="${t('Cari personel, lokasi…')}" value="${esc(fl.q)}"></div>`;
   if (finds.length) h += '<h3 class="sec">' + t('Temuan tidak OK terbaru') + '</h3><div class="card" style="display:grid;gap:8px">' + finds.slice(0, 6).map(x => `<div><span class="badge b">${esc(E.dmy(x.r.date))}</span> <b>${esc(x.f.subject)}</b> — ${esc(x.t)}${x.n ? ' · <i>' + esc(x.n) + '</i>' : ''}</div>`).join('') + '</div>';
@@ -850,7 +889,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#userchip')) return openAccount();
   const b = e.target.closest('button,[data-close],tr[data-slot],td[data-slot]'); if (!b) return; const d = b.dataset;
   if (d.mclose !== undefined && (e.target === b || b.tagName === 'BUTTON')) { mclose(); return; }
-  if (d.eye !== undefined) { const i = b.parentNode.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? t('Lihat') : t('Sembunyikan'); return; }
+  if (d.eye !== undefined) { const i = b.parentNode.querySelector('input'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.innerHTML = show ? ICON_EYE_OFF : ICON_EYE; b.setAttribute('aria-label', t(show ? 'Sembunyikan' : 'Lihat')); b.title = t(show ? 'Sembunyikan' : 'Lihat'); return; }
   if (d.forgot !== undefined) return openForgot();
   if (d.pw !== undefined) return openPw(false);
   if (d.logout !== undefined) { mclose(); return logout(); }
@@ -858,8 +897,8 @@ document.addEventListener('click', e => {
   if (d.uadd !== undefined) return openUser();
   if (d.uedit) return openUser(d.uedit);
   if (d.urefresh !== undefined) { S.users = null; return render(); }
-  if (d.upw) { S.showPw[d.upw] = !S.showPw[d.upw]; return render(); }
-  if (d.uclear) return API.call('userClearReset', { token: S.token, username: d.uclear }).then(j => { S.users = j.users; render(); }).catch(er => toast(errMsg(er)));
+  if (d.ureset) return confirmBox(t('Reset password "{u}"? Password lama diganti password sementara, dan pengguna wajib menggantinya saat masuk.', { u: d.ureset }), () => API.call('userReset', { token: S.token, username: d.ureset }).then(j => { S.users = j.users; render(); showTempPw(d.ureset, j.tempPassword); }).catch(er => { if (er.code === 'auth') return logout(true); toast(errMsg(er)); }));
+  if (d.copy !== undefined) { const v = d.copy; const done = () => { b.textContent = t('Tersalin'); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, () => { const r = document.createRange(); r.selectNodeContents($('#tpw')); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }); else { const r = document.createRange(); r.selectNodeContents($('#tpw')); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } return; }
   if (d.udel) return confirmBox(t('Hapus akun "{u}"? Data rig-nya di Sheet tetap ada.', { u: d.udel }), () => API.call('userDelete', { token: S.token, username: d.udel }).then(j => { S.users = j.users; render(); toast(t('Akun dihapus.')); }).catch(er => toast(errMsg(er))));
   if (d.genpw !== undefined) { b.parentNode.querySelector('input').value = genPw(); return; }
   if (d.close !== undefined && (e.target === b || b.tagName === 'BUTTON')) { $('#ov').innerHTML = ''; S.detail = null; return; }
