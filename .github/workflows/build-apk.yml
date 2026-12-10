@@ -36,7 +36,7 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          mkdir -p ~/.android
+          mkdir -p ~/.android && rm -f ~/.android/debug.keystore
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
             echo "Memakai kunci tetap dari secret KEYSTORE_B64"
