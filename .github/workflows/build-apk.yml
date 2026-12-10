@@ -42,7 +42,7 @@ jobs:
             echo "Memakai kunci tetap dari secret KEYSTORE_B64"
           else
             keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
-              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=DMS+,O=PDSI,C=ID"
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=DMS Plus,O=PDSI,C=ID"
             echo "PERINGATAN: secret KEYSTORE_B64 belum diisi, memakai kunci sementara (APK tidak bisa menimpa APK lama)"
           fi
       - name: Sinkron
