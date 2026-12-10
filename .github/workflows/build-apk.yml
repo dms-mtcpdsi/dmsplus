@@ -4,6 +4,8 @@ name: Build APK Android
 # Hasil: file DMS-Plus.apk di halaman Releases (tag apk-latest).
 on:
   workflow_dispatch:
+  push:
+    tags: ['apk-build-*']
 
 permissions:
   contents: write
@@ -30,6 +32,19 @@ jobs:
         run: |
           pip install pillow
           python3 tools/make_icons.py apk/android/app/src/main/res icons/icon-512.png
+      - name: Kunci tanda tangan
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Memakai kunci tetap dari secret KEYSTORE_B64"
+          else
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=DMS+,O=PDSI,C=ID"
+            echo "PERINGATAN: secret KEYSTORE_B64 belum diisi, memakai kunci sementara (APK tidak bisa menimpa APK lama)"
+          fi
       - name: Sinkron
         working-directory: apk
         run: npx cap sync android
@@ -38,6 +53,12 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
       - name: Ganti nama
         run: cp apk/android/app/build/outputs/apk/debug/app-debug.apk DMS-Plus.apk
+      - name: Simpan di cabang apk
+        run: |
+          mkdir /tmp/pub && cp DMS-Plus.apk /tmp/pub/
+          cd /tmp/pub && git init -q -b apk && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add DMS-Plus.apk && git commit -qm "APK dari build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk
       - uses: actions/upload-artifact@v4
         with:
           name: DMS-Plus-apk
