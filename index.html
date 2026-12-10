@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMS⁺ · Digital Logsheet & Tasklist Form</title>
+<meta name="claude:search" content="DMS⁺: platform input logsheet dan tasklist maintenance rig: personil memilih jenis form, equipment, lalu mengisi parameter per jam atau checklist perawatan per interval. Data tersimpan bersama, bisa dilihat di riwayat dan diexport ke Excel atau PDF format form SMP serta Excel format template DMS. Mirip aplikasi checklist inspeksi lapangan atau digital logbook.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#333333"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: a sturdy field tool for rig maintenance crews — calm, fast, no decoration.
+   IDEA: the clipboard form on the rig floor, made digital: pick sheet, pick unit, tick and record.
+   PICTURE: the form itself — big tap targets, time-slot rail, task list with OK/NOT OK toggles.
+   COLOUR+TYPE: DMS corporate — charcoal #333 nav, logo tri-stripe, blue #0b6fa0 actions, green OK, red findings; Outfit 600 + Inter.
+   LAYOUT: top band with nav and steps; one working column up to 1080px; drawers for detail. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#141618);--card:light-dark(#fff,#1e2125);--ink:light-dark(#2b2b2b,#eceef0);--mut:light-dark(#62676e,#a3a9b0);--line:light-dark(#e1e3e6,#33373c);--sky:light-dark(#0b6fa0,#2f8fc4);--skyd:light-dark(#0b6fa0,#6cbbe4);--grn:#b0c135;--red:#db1f30;--char:light-dark(#333,#0d0e10);--or:light-dark(#db1f30,#ff6b72);--ok:light-dark(#66760f,#b0c135);--onok:light-dark(#fff,#1a2105);--bad:light-dark(#c8102e,#ff6b72);--soft:light-dark(#e7f0f6,#1c2a35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible,.inp:focus{outline:3px solid #2f8fd0;outline-offset:2px}.inp:focus{border-color:#0b6fa0}
+.sec,.tut h3{text-transform:capitalize}.sec span,.sec .mut{text-transform:none}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.brand{background:#fff;color:#333;padding:12px max(4vw,14px)}
+.stripe{display:flex;height:5px}.stripe i{flex:1}
+.brand .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1080px;margin:auto}
+.brand img{height:46px;width:auto;display:block}
+.brand .tagline{flex:1;font:600 clamp(17px,2vw,22px)/1.2 Outfit,Inter,sans-serif;color:#333;border-left:2px solid #d9e2ec;padding-left:16px}
+.brand .sync{margin-left:auto}
+.lang{display:flex;align-items:center;gap:2px;font:600 13px Inter,sans-serif;color:#9aa0a6}.lang button{border:0;background:none;color:#7a8087;min-height:36px;min-width:44px;padding:4px 6px;border-radius:8px;font:inherit;letter-spacing:.04em}.lang button[aria-pressed=true]{color:#0b6fa0;background:#e7f0f6}
+@media(max-width:600px){
+.brand{padding:8px 14px}.brand .row{gap:6px 10px}.brand img{height:30px}.brand .tagline{display:none}
+.brand .lang{margin-left:auto}.brand .sync{order:3;flex-basis:100%;margin-left:0;font-size:11px;padding:2px 8px;text-align:center}
+.top{padding:6px 10px 0}nav a,nav button{padding:9px 12px!important;font-size:14px!important}
+main{padding:14px 14px 64px!important}
+.steps,.chips{flex-wrap:nowrap!important;overflow-x:auto;margin-inline:-14px;padding-inline:14px;scrollbar-width:none}.steps button,.chips button{flex:none}
+.choice{padding:14px!important;gap:6px!important}.choice h2{font-size:22px!important}.choice svg{width:40px!important;height:40px!important}
+.form-head h2{font-size:20px!important}
+.fields,.params{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.card{padding:12px!important}
+.sec{font-size:17px!important;margin:18px 0 8px!important}
+.prog{padding:8px 0}
+.drawer{padding:14px 12px 60px!important;border-radius:0!important;height:100%}.ov{padding:0!important}
+.btns .btn.s{flex:1 1 auto}
+.rec .k{justify-self:start}
+.drawer h2{font-size:20px!important}
+.sheet{padding:8px}.sheet .hd{grid-template-columns:1fr}.sheet .hd h3{border-right:0;border-bottom:1px solid #111}
+.sheet .inf{grid-template-columns:auto 1fr}
+}
+.top{background:var(--char);color:#eee;padding:8px max(4vw,14px) 0}
+.top .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1080px;margin:auto}
+.sync{font-size:13px;background:#f0f1f3;padding:4px 10px;border-radius:99px}
+nav{display:flex;gap:4px;max-width:1080px;margin:0 auto;overflow-x:auto}
+nav a,nav button{color:#d6d8db;text-decoration:none;padding:12px 22px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;background:none;border:0;font-size:16px;min-height:44px}
+nav a.on,nav button.on{background:var(--bg);color:var(--ink)}
+main{max-width:1080px;margin:auto;padding:20px max(4vw,14px) 80px}
+</style>
+<div class="brand"><div class="row"><h1 style="margin:0"><img src="data:image/png;base64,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" alt="DMS+ Digital Maintenance System" width="223" height="46"></h1><span class="tagline">Digital Logsheet &amp; Tasklist Form</span><span class="sync" id="sync" style="color:#333">Menghubungkan…</span><button class="userchip" id="userchip" hidden></button><div class="lang" role="group" aria-label="Bahasa / Language"><button data-lang="id" aria-pressed="true">IND</button><span aria-hidden="true">|</span><button data-lang="en" aria-pressed="false">ENG</button></div></div></div>
+<div class="stripe" aria-hidden="true"><i style="background:#0b6fa0"></i><i style="background:#b0c135"></i><i style="background:#db1f30"></i></div>
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;font-size:14px}
+.steps button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:36px}
+.steps button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps button:disabled{opacity:.45;cursor:default}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.choice{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:20px;display:grid;gap:8px;min-height:44px}
+.choice:hover{border-color:var(--sky)}.choice[data-kind=logsheet]{border-top:6px solid #0b6fa0}.choice[data-kind=tasklist]{border-top:6px solid var(--grn)}
+.choice h2{font-size:26px}.choice p{margin:0;color:var(--mut)}
+.choice svg{width:56px;height:56px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+#eqgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}#eqgrid .eq small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#eqgrid .eq>span:last-child{min-width:0;flex:1}.rec.isdraft{border-left:4px solid #e0a100}
+.eq{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;min-height:64px}
+.eq:hover{border-color:var(--sky)}
+.eq b{display:block;line-height:1.25}.eq small{color:var(--mut)}
+.tag{font:600 12px Outfit,sans-serif;background:var(--soft);color:var(--skyd);border-radius:8px;padding:6px 8px;white-space:nowrap}
+.inp{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;font-size:16px}
+textarea.inp{min-height:70px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 16px;font-weight:600}
+.btn.p{background:var(--sky);color:#fff;border-color:var(--sky)}
+.btn.o{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.s{min-height:36px;padding:4px 10px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sec{margin:22px 0 10px;font-size:19px}
+.mut{color:var(--mut)}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+</style>
+<header class="top" id="topnav"><nav id="nav"></nav></header>
+<main id="app"><p class="mut">Memuat pustaka form… / Loading form library…</p></main>
+<style>
+.form-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+.form-head h2{font-size:clamp(22px,3vw,30px);flex:1 1 320px}
+.slots{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.slot{flex:none;min-width:64px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:600 15px Outfit,sans-serif}
+.slot.f{background:var(--soft);border-color:var(--sky)}
+.slot.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:600}
+.seg button.on[data-c=ok],.seg button.on[data-s="1"]{background:var(--ok);color:var(--onok);border-color:var(--ok)}
+.seg button.on[data-c=nok],.seg button.on[data-s="4"]{background:var(--bad);color:#fff;border-color:var(--bad)}
+.seg button.on[data-c=na],.seg button.on[data-s="2"],.seg button.on[data-s="3"]{background:var(--mut);color:var(--bg);border-color:var(--mut)}
+.params{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.params .cat{grid-column:1/-1;font:600 14px Outfit,sans-serif;color:var(--skyd);border-bottom:1px solid var(--line);padding-top:8px}
+.pin{display:grid;gap:4px;font-size:13px}
+.pin span{color:var(--mut);line-height:1.2}
+.pin .u{display:flex;align-items:center;gap:6px}.pin .u em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}
+.pin.bad input{border-color:var(--bad);color:var(--bad)}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+.t th,.t td{border:1px solid var(--line);padding:5px 7px;text-align:center;white-space:nowrap}
+.t th{background:var(--soft);font-weight:600}
+.t tr.on td{background:var(--soft)}
+.t td.bad{color:var(--bad);font-weight:700}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.task p{margin:0}.task .id{color:var(--mut);font-style:italic;font-size:14px}
+.task .w{font-size:12px;color:var(--mut)}.task .seg{align-self:start}
+.task .note{grid-column:1/-1}
+@media(max-width:640px){.task{grid-template-columns:1fr}}
+.prog{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0;display:flex;gap:12px;align-items:center}
+.bar{flex:1;height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.ivs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.badge{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--skyd);white-space:nowrap}
+.badge.w{background:light-dark(#fff2d2,#3a2f10);color:light-dark(#835400,#f2c46b)}
+.badge.b{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+</style>
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:600 clamp(24px,4vw,32px)/1.1 Outfit,sans-serif}.stat span{font-size:13px;color:var(--mut)}
+.stat.w b{color:var(--or)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-bottom:12px}
+.recs{display:grid;gap:8px}
+.rec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.rec .k{font:600 12px Outfit,sans-serif;padding:6px 8px;border-radius:8px;background:var(--soft);color:var(--skyd)}
+.rec .k.t{background:color-mix(in srgb,var(--grn) 22%,transparent);color:var(--ok)}
+.rec small{color:var(--mut)}
+@media(max-width:600px){.rec{grid-template-columns:1fr}.rec .btns{justify-content:flex-start}}
+.ov{position:fixed;inset:0;background:#0008;z-index:20;display:flex;justify-content:center;align-items:center;padding:20px}
+.drawer{background:var(--bg);width:min(980px,100%);max-height:100%;border-radius:16px;box-shadow:0 10px 40px #0005;overflow:auto;padding:18px max(3vw,14px) 60px}
+.sheet{background:#fff;color:#111;border:1px solid #999;padding:14px;font-size:12px;margin-top:12px}
+.sheet .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;border:1px solid #111}
+.sheet .hd h3{font-size:15px;padding:10px;display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;border-right:1px solid #111}.sheet .slogo{height:38px;width:auto;flex:none}
+.sheet .hd dl{margin:0;display:grid;grid-template-columns:auto auto;font-size:11px}
+.sheet .hd dt,.sheet .hd dd{margin:0;padding:3px 8px;border-bottom:1px solid #111}.sheet .hd dt{border-right:1px solid #111}
+.sheet .inf{display:grid;grid-template-columns:auto 1fr auto 1fr;border:1px solid #111;border-top:0}
+.sheet .inf div{padding:3px 6px;border-bottom:1px solid #ddd}.sheet .inf div:nth-child(odd){font-weight:700}
+.sheet table{border-collapse:collapse;width:100%;margin-top:10px}.sheet th,.sheet td{border:1px solid #111;padding:3px 5px;font-size:11px;text-align:center}
+.sheet th{background:#e8eef4}.sheet td.l{text-align:left}.sheet td.bad{color:#c00;font-weight:700}
+.sheet .safe{border:1px solid #111;margin-top:10px;padding:6px 8px}.sheet .safe i{color:#555;display:block;font-size:10.5px}
+.fig{position:relative;height:220px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.toast[hidden]{display:none}.toast{pointer-events:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:40;max-width:92vw;box-shadow:0 6px 24px #0004}
+.modal{position:fixed;inset:0;background:#0008;z-index:50;display:grid;place-items:center;padding:16px}
+.modal .card{max-width:440px;width:100%}
+</style>
+<div id="ov"></div><div id="xov"></div><div id="mdl"></div><div id="toast" class="toast" hidden></div>
+<style>
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chips button{min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 12px;font-size:14px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.eq .tag{flex:none;width:84px;text-align:center;white-space:normal;line-height:1.2}
+.eq.mc{display:block;padding:12px 14px}
+.mc .mh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}
+.mc .mh b{font:600 17px/1.2 Outfit,Inter,sans-serif}.mc .mh .tag{width:auto;font-size:11px;padding:3px 7px}
+.fr1{border-top:1px solid var(--line);padding:8px 0 4px;display:grid;gap:4px}
+.mc3 .fr1{border-top:0;padding-top:0}
+.fr2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fr1 .code{font-size:12px;color:var(--mut)}
+.k{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px}
+.k1{background:light-dark(#e3eef6,#1c2a35);color:light-dark(#0b5a82,#7cc3ea)}
+.k2{background:light-dark(#fff2d2,#3a2f10);color:light-dark(#835400,#f2c46b)}
+.k3{background:light-dark(#eef3d8,#262d12);color:light-dark(#4f5c0c,#c6d65a)}
+.k4{background:light-dark(#f6e3e5,#3a1c20);color:light-dark(#9b1525,#ff8a90)}
+.frq{display:flex;gap:4px;flex-wrap:wrap}.frq span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mut);white-space:nowrap}
+.who{font-size:13px;color:var(--mut)}
+.hs{margin-bottom:34px;scroll-margin-top:12px}
+.sh{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin:6px 0 14px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.sh .n{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 15px Outfit,sans-serif;flex:none}
+.sh h2{font-size:24px}.sh p{margin:0;font-size:14px;flex:1 1 260px}
+.starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.start{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid}
+.start.logsheet{border-top:6px solid #0b6fa0}.start.tasklist{border-top:6px solid var(--grn)}
+.start .choice{border:0;border-radius:0;display:grid;grid-template-columns:auto 1fr;align-items:start;gap:4px 14px;padding:16px 16px 10px;border-top:0!important}
+.start .choice svg{width:48px;height:48px;grid-row:span 2}.start .choice h3{font-size:22px;margin:2px 0 4px}.start .choice p{margin:0;color:var(--mut);font-size:14px}
+.start .go{grid-column:2;justify-self:start;margin-top:8px;background:var(--sky);color:#fff;font-weight:700;border-radius:10px;padding:8px 16px;display:inline-flex;align-items:center;gap:6px}.start .choice .go svg{width:14px!important;height:14px!important;grid-row:auto;transition:transform .15s}.start .choice:hover .go svg{transform:translateX(2px)}
+.tut{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}.tut h3{font-size:19px;margin:0 0 10px}.tut ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:10px}.tut li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:2px 12px;align-items:start}.tut li:before{content:counter(s);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--sky);color:#fff;display:grid;place-items:center;font:700 14px Outfit,sans-serif}.tut li b{font-size:15px}.tut li span{color:var(--mut);font-size:14px}
+.chips.one{flex-wrap:nowrap!important;overflow-x:auto;gap:4px;margin-inline:0;padding-inline:0}.chips.one button{flex:1 1 auto;white-space:nowrap;min-height:30px;padding:3px clamp(5px,.9vw,11px);font-size:clamp(11px,1.15vw,13px)}
+.start .choice:hover .go{filter:brightness(1.1)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.kpis div{padding:10px 14px;border-right:1px solid var(--line)}.kpis div:last-child{border-right:0}
+.kpis b{display:block;font:600 22px/1.1 Outfit,sans-serif}.kpis span{font-size:12px;color:var(--mut)}
+.lastr{border-top:1px solid var(--line);padding:10px 14px;font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lastr .btn{margin-left:auto}
+.more{display:flex;justify-content:center;margin-top:10px}
+.snip{font-size:13px;color:var(--mut);margin-top:4px;background:var(--soft);border-radius:6px;padding:4px 8px;white-space:normal}
+.steps .back{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;padding:6px 14px}.steps .back svg{width:16px!important;height:16px!important}
+.xb{display:inline-flex;align-items:center;gap:7px}.xb svg{flex:none}
+.xov{z-index:40}.xlwrap{background:#fff}.xl{border-collapse:collapse;table-layout:fixed;font-family:Calibri,Carlito,Arial,sans-serif;color:#000}.xl td{padding:0 3px;overflow:hidden;line-height:1.15}.pdfp img{display:block;width:100%;height:auto;border:1px solid #bbb;margin:0 0 10px}.xprev{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;color:#111;margin:12px 0;max-height:calc(100vh - 190px);padding:6px}
+.xbar{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;padding:10px 0;background:var(--bg)}.btn.pri{background:var(--sky);color:#fff;border-color:var(--sky)}
+.dmsx{border-collapse:collapse;font:10px Calibri,Carlito,Arial,sans-serif}.dmsx td{min-width:150px;max-width:150px;height:14px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmsx td:first-child{min-width:170px}.dmsx .s1{background:#1f4e78;color:#fff;font-weight:700}.dmsx .s2{background:#fff2cc}.dmsx .s3{font-weight:700}
+.login{max-width:420px;margin:40px auto}.login h2{font-size:26px;margin:0 0 4px}.pwrow{display:flex;gap:8px;align-items:center}.pwrow .inp{flex:1}.err{color:var(--bad);background:#fdecec;border:1px solid #f5b5b5;border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}.demo{margin-top:16px;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid #ecd48a;font-size:13px;color:#5b4a10}.demo code{background:#fff;padding:1px 5px;border-radius:5px}
+.mdlbg{position:fixed;inset:0;background:#0008;z-index:35;display:grid;place-items:center;padding:16px}.mbox{width:min(460px,100%);max-height:92vh;overflow:auto}.mbox h3{font-size:20px;margin:0 0 10px}.mbox .f{display:grid;gap:4px;font-size:14px}.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}.kv span{color:var(--mut)}.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
+.userchip{border:1px solid #d9e2ec;background:#fff;border-radius:99px;padding:6px 14px;font:600 13px Inter,sans-serif;color:#333;min-height:36px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.userchip:hover{border-color:var(--sky)}.rec.inactive{opacity:.55}code.pw{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:13px}
+.srch{position:relative;max-width:420px;margin:0 0 12px}.srch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}.srch .inp{width:100%;padding-left:38px}.steps .kindlbl{align-self:center;font:600 14px Outfit,sans-serif;color:var(--skyd);padding:0 4px;white-space:nowrap}
+.fr2 .app{font:600 14px Outfit,Inter,sans-serif}
+.pin .hint{font-size:12px;color:var(--mut)}
+.seg.opt button{min-height:40px;padding:4px 10px;font-weight:500}
+.seg.opt button.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+.task .tc{grid-column:1/-1;font:600 13px Outfit,sans-serif;color:var(--skyd);padding-top:10px}
+.pv li{margin:4px 0}.pv .id{color:var(--mut);font-style:italic;font-size:14px}
+</style>
+<script src="config.js"></script><script src="api.js"></script><script src="exports.js"></script>
+<script>
+{
+const E = window.Exporters;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
+const fileSave = async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); };
+const S = { lib: null, logo: '', recs: {}, user: null, token: null, users: null, showPw: {}, dl: { save: fileSave }, sync: ['Menghubungkan…'],
+  view: 'home', sec: 'isi', recN: 8, libN: 12, step: 1, kind: null, subj: null, code: null, iid: null, rec: null, slot: null, dirty: false, cat: '', eqq: '', pcat: '', pq: '', f: { kind: '', subj: '', from: '', to: '', q: '', acct: '', status: '' } };
+let prefs = {};
+const dk = id => 'draft_' + (S.user ? S.user.username : '') + '_' + id;
+const SESS_KEY = 'dms_session';
+let LANG = ls.get('lt_lang', 'id') === 'en' ? 'en' : 'id';
+const EN = {
+'Belum ada entri dari rig.':'No entries from rigs yet.','Mode demo':'Demo mode','Belum masuk':'Signed out','Menyinkronkan…':'Syncing…','Offline · {n} menunggu dikirim':'Offline · {n} waiting to send','Offline · data tersimpan di perangkat':'Offline · data saved on device','Gagal sinkron · {n} menunggu dikirim':'Sync failed · {n} waiting to send','{n} menunggu dikirim':'{n} waiting to send','Tersinkron · {n} entri':'Synced · {n} entries',
+'Username atau password salah.':'Wrong username or password.','Terlalu banyak percobaan. Coba lagi 10 menit lagi.':'Too many attempts. Try again in 10 minutes.','Tidak ada koneksi internet.':'No internet connection.','Password lama salah.':'Old password is wrong.','Password minimal 6 karakter.':'Password must be at least 6 characters.','Password baru harus berbeda dari yang lama.':'New password must differ from the old one.','Username sudah dipakai.':'Username is already taken.','Tidak punya izin.':'Not allowed.','Terjadi kesalahan.':'Something went wrong.','Sesi berakhir. Silakan masuk lagi.':'Session expired. Please sign in again.',
+'Masuk':'Sign in','Gunakan akun yang diberikan Admin.':'Use the account given by your Admin.','Password':'Password','Lupa password?':'Forgot password?','Lupa password':'Forgot password','Lihat':'Show','Sembunyikan':'Hide','Kirim permintaan':'Send request','Permintaan terkirim':'Request sent','Ganti password':'Change password','Ganti password Anda':'Change your password','Password lama':'Old password','Password baru (min. 6 karakter)':'New password (min. 6 characters)','Ulangi password baru':'Repeat new password','Simpan password':'Save password','Password baru tidak sama.':'New passwords do not match.','Password diganti.':'Password changed.','Keluar':'Sign out','Peran':'Role','Sinkron terakhir':'Last sync','Sinkron sekarang':'Sync now','Akun':'Account',
+'Ada {n} data yang belum terkirim. Data tetap aman di perangkat dan dikirim setelah Anda masuk lagi dengan akun ini. Keluar?':'{n} items have not been sent. They stay safe on this device and are sent after you sign in again with this account. Sign out?',
+'Mode demo (belum terhubung ke server). Akun contoh:':'Demo mode (not connected to a server). Sample accounts:','Masukkan username Anda. Jika akun punya email, password sementara dikirim ke email. Jika tidak, Admin akan menerima permintaan dan memberi tahu password Anda.':'Enter your username. If the account has an email, a temporary password is emailed. Otherwise the Admin receives a request and tells you your password.','Demi keamanan, ganti password sementara Anda dengan yang baru.':'For safety, replace your temporary password with a new one.','Password sementara dikirim ke email akun tersebut.':'A temporary password was sent to that account\'s email.','Jika akun terdaftar, Admin sudah menerima permintaan Anda. Hubungi Admin untuk password baru.':'If the account exists, the Admin received your request. Contact the Admin for a new password.',
+'Memuat akun…':'Loading accounts…','{n} akun':'{n} accounts','{n} permintaan lupa password':'{n} forgot-password requests','Muat ulang':'Reload','Tambah akun':'Add account','Edit akun':'Edit account','Nonaktif':'Inactive','Minta reset password':'Asked for password reset','Wajib ganti':'Must change','Login terakhir':'Last login','Selesai':'Done','Nama':'Name','Nama rig (tampil di form)':'Rig name (shown on forms)','opsional, untuk reset otomatis':'optional, for automatic reset','kosongkan jika tidak diubah':'leave empty to keep','Acak':'Random','Akun aktif':'Active account','Akun disimpan.':'Account saved.','Akun dihapus.':'Account deleted.','Hapus akun "{u}"? Data rig-nya di Sheet tetap ada.':'Delete account "{u}"? The rig\'s data stays in the Sheet.','Semua rig':'All rigs',
+
+'Simpan Draft':'Save Draft','Simpan Draft & lanjut jam berikutnya':'Save Draft & next hour','Simpan Final':'Save Final','Masih ada {n} bagian yang belum diisi. Simpan sebagai final?':'{n} parts are still empty. Save as final?','Tersimpan sebagai final.':'Saved as final.','Draft tersimpan (jam {t}).':'Draft saved ({t}).','Draft tersimpan · progres {p}%':'Draft saved · progress {p}%','Draft':'Draft','Final':'Final','Lanjutkan isi':'Continue filling','Semua status':'All statuses','draft belum selesai':'unfinished drafts',
+'Halaman':'Page',
+'Preview Export':'Export Preview','Batal':'Cancel','Simpan File':'Save File',
+'Kembali':'Back',
+'Isi Form':'Fill Form','Database Form':'Form Database','Alur pengisian':'How to fill in','Pilih jenis form':'Choose the form type','Tekan Mulai pada Isi Logsheet atau Isi Tasklist.':'Press Start on Fill Logsheet or Fill Tasklist.','Pilih equipment':'Choose the equipment','Cari dengan mengetik nama atau nomor form, lalu pilih kartu equipment.':'Type a name or form number to search, then pick the equipment card.','Pilih form & interval':'Choose the form & interval','Pilih form yang sesuai; untuk tasklist pilih juga intervalnya (harian, mingguan, dst.).':'Pick the matching form; for tasklists also pick the interval (daily, weekly, etc.).','Isi data':'Fill in the data','Logsheet: isi parameter per jam. Tasklist: tandai tiap item OK / Tidak OK / N/A, lalu isi catatan, nama personel dan tanda tangan.':'Logsheet: enter the parameters for each hour. Tasklist: mark every item OK / Not OK / N/A, then add notes, personnel name and signature.','Simpan & export':'Save & export','Tekan Simpan. Dokumen masuk ke Riwayat, dari sana export Excel/PDF format SMP atau Excel format DMS.':'Press Save. The document goes to History, where you can export Excel/PDF in SMP format or Excel in DMS format.',
+'Isi form':'Fill form','Riwayat & export':'History & export','Pustaka form':'Form library',
+'Menghubungkan…':'Connecting…','Mode lokal · data hanya di perangkat ini':'Local mode · data on this device only','Memuat data bersama…':'Loading shared data…','Data bersama belum terjangkau — coba lagi nanti':'Shared data not reachable yet — try again later','Tersimpan bersama · {n} entri':'Shared · {n} entries','Data bersama tidak tersedia ({c})':'Shared data unavailable ({c})',
+'Gagal menyimpan ke server: {m}. Coba lagi.':'Could not save to server: {m}. Try again.','Gagal memuat {s}':'Could not load {s}',
+'Data atau form tidak ditemukan.':'Entry or form not found.','Download tidak tersedia di tampilan ini. Buka artifact di claude.ai pada browser.':'Downloads are unavailable in this view. Open the page on claude.ai in a browser.','Menyiapkan…':'Preparing…','File siap: {f}':'File ready: {f}','Download dibatalkan.':'Download cancelled.','Export gagal: {m}':'Export failed: {m}',
+'Jenis':'Type','Form':'Form','Isi data':'Fill data','Equipment':'Equipment',
+'Pencatatan parameter operasi per jam — tekanan, temperatur, arus, tegangan, kondisi.':'Hourly operating readings — pressure, temperature, current, voltage, condition.',
+'Checklist perawatan per interval — harian, mingguan, per jam operasi.':'Maintenance checklist per interval — daily, weekly, by running hours.',
+'{n} form SMP':'{n} SMP forms','Lanjutkan entri terakhir':'Continue recent entries','Cari equipment atau nomor form…':'Search equipment or form number…','Semua':'All',
+'{n} form':'{n} forms','1 form':'1 form','{p} parameter · {t} jam pencatatan':'{p} parameters · {t} reading times','Isi logsheet':'Fill logsheet','pilih interval:':'choose interval:','{n} tugas':'{n} tasks',
+'Tanggal':'Date','Lokasi / sumur':'Location / well','Personel on duty':'Personnel on duty','Sign (nama penanda tangan)':'Sign (signatory name)',
+'Draf dipulihkan':'Draft restored','Tersimpan':'Saved','Belum disimpan':'Not saved',
+'Jam pencatatan':'Reading times','{a}/{b} terisi':'{a}/{b} filled','Jam {t}':'{t}','Equipment status':'Equipment status','Catatan jam {t}':'Note for {t}','Simpan jam {t}':'Save {t}','Simpan & lanjut jam berikutnya':'Save & go to next time',
+'Ringkasan hari ini':'Today\'s summary','Jam':'Time','Catatan':'Notes','Tanda tangan':'Signatures','Desain':'Design',
+'Tandai sisanya OK':'Mark the rest OK','Tidak OK':'Not OK','Keterangan / temuan':'Remarks / finding','Simpan tasklist':'Save tasklist',
+'Export entri ini':'Export this entry','Simpan dulu sebelum export agar data terbaru ikut.':'Save first so the export includes the latest data.',
+'Export SMP form harian menggabungkan checklist harian dan logsheet di tanggal yang sama.':'The SMP export of a daily form combines the daily checklist and the logsheet of the same date.',
+'{a}/{b} jam terisi':'{a}/{b} times filled','{n} di luar batas':'{n} out of range','{i} · progres {p}%':'{i} · progress {p}%','{n} tidak OK':'{n} not OK','tanpa nama':'no name','Lihat':'View','Edit':'Edit',
+'entri sesuai filter':'entries matching filter','entri hari ini':'entries today','7 hari terakhir':'last 7 days','temuan tidak OK':'not-OK findings',
+'Semua jenis':'All types','Semua equipment':'All equipment','Dari tanggal':'From date','Sampai tanggal':'To date','Cari personel, lokasi…':'Search personnel, location…',
+'Temuan tidak OK terbaru':'Latest not-OK findings','Semua entri':'All entries','Belum ada entri. Mulai dari tab <b>Isi form</b>.':'No entries yet. Start from the <b>Fill form</b> tab.',
+'Tutup':'Close','Hapus':'Delete','Tren parameter':'Parameter trend','Tampilan form SMP':'SMP form view','Belum ada nilai untuk parameter ini':'No values for this parameter yet',
+'{n} form SMP dari {c} kategori. Semua form isian di platform ini dibangun dari form SMP.':'{n} SMP forms in {c} categories. Every fill-in form on this platform is built from the SMP forms.',
+'Cari nama atau nomor form…':'Search form name or number…','Lihat isi':'View contents','{n} interval':'{n} intervals','{n} parameter':'{n} parameters','Tidak ada form yang cocok.':'No matching forms.',
+'Isi tanggal terlebih dahulu.':'Fill in the date first.','Jam {t} tersimpan.':'{t} saved.','Tasklist tersimpan · progres {p}%':'Tasklist saved · progress {p}%',
+'Batal':'Cancel','Ya, lanjut':'Yes, continue',
+'Ada perubahan yang belum disimpan (draf tetap tersimpan di perangkat). Tinggalkan form?':'You have unsaved changes (the draft stays on this device). Leave the form?',
+'Hapus entri ini? Tindakan ini tidak bisa dibatalkan.':'Delete this entry? This can\'t be undone.','Entri dihapus.':'Entry deleted.','Gagal menghapus.':'Could not delete.',
+'Pustaka form gagal dimuat. Muat ulang halaman.':'Form library failed to load. Reload the page.',
+'Pre-use inspection':'Pre-use inspection','Harian · checklist + logsheet':'Daily · checklist + logsheet','Logsheet harian':'Daily logsheet','Harian elektrik':'Daily electrical','Checklist harian':'Daily checklist','Perawatan berkala':'Periodic maintenance','Sebelum dipakai':'Before use','Harian':'Daily','Tiap {h} jam':'Every {h} h','Motoris / mekanik':'Motorman / mechanic','Operator / mekanik':'Operator / mechanic','Mekanik':'Mechanic','{n} tugas di {i} interval':'{n} tasks in {i} intervals','+ checklist harian':'+ daily checklist','Genset & industrial':'Genset & industrial','Riwayat':'History','Daftar Form':'Form List','{n} form cocok':'{n} matching forms','Cari nomor, nama form, atau isi tugas/parameter…':'Search number, form name, or task/parameter text…','Beranda':'Home','Isi Logsheet':'Fill Logsheet','Isi Tasklist':'Fill Tasklist','Mulai':'Start','form SMP':'SMP forms','equipment':'equipment','Terakhir':'Latest','Lanjutkan':'Continue','Belum ada entri {k}.':'No {k} entries yet.','Pilih jenis form, lalu equipment dan form SMP-nya.':'Pick the form type, then the equipment and its SMP form.','Semua entri yang sudah disimpan, siap dilihat dan diexport.':'Every saved entry, ready to view and export.','Tampilkan lebih banyak ({n} lagi)':'Show more ({n} more)','Belum ada entri. Mulai dari bagian <b>Isi form</b> di atas.':'No entries yet. Start from the <b>Fill form</b> section above.'
+};
+const tr = (s, v) => t(s, v);
+function t(s, v) { let r = (LANG === 'en' && EN[s]) || s; if (v) for (const k in v) r = r.split('{' + k + '}').join(v[k]); return r; }
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  if (S.sync) $('#sync').textContent = t(S.sync[0], S.sync[1]);
+}
+const pick = (en, id) => (LANG === 'id' && id) ? id : en;
+const other = (en, id) => (LANG === 'id' && id) ? en : id;
+
+function toast(msg, ms) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, ms || 3200); }
+function forms() { return S.lib.forms; }
+function formBy(c) { return S.lib.byCode[c]; }
+function hasKind(f, k) { return k === 'logsheet' ? !!f.logsheet : !!f.tasklist; }
+function modelOf(f) {
+  const m = f.subject.match(/^(?:genset engine|industrial engine|engine genset|engine)\s+(.+)$/i);
+  if (m && /engine|electric/i.test(f.cat)) { const mm = m[1].trim(); return { key: 'engine ' + mm.toLowerCase().replace(/[^a-z0-9]+/g, ''), name: 'Engine ' + mm.replace(/^cat\b/i, 'CAT') }; }
+  return { key: f.subject.toLowerCase().replace(/[^a-z0-9]+/g, ''), name: f.subject };
+}
+function subjects(kind) {
+  const m = new Map();
+  forms().filter(f => !kind || hasKind(f, kind)).forEach(f => { const md = modelOf(f); if (!m.has(md.key)) m.set(md.key, { key: md.key, name: md.name, cats: new Set(), forms: [] }); const s = m.get(md.key); s.cats.add(f.cat); s.forms.push(f); });
+  const num = f => parseInt(f.code.slice(2), 10);
+  const list = [...m.values()]; list.forEach(x => x.forms.sort((a, b) => num(a) - num(b)));
+  return list.sort((a, b) => num(a.forms[0]) - num(b.forms[0]));
+}
+/* what a form is for, how often, who fills it, how much is in it */
+function ttl(f, kind) { return String(f.title).replace(/DAILY MAINTENANCE AND LOGSHEET/i, kind === 'logsheet' ? 'DAILY LOGSHEET' : kind === 'tasklist' ? 'DAILY MAINTENANCE' : '$&'); }
+function formInfo(f, kind) {
+  const ivs = f.tasklist || []; const nT = ivs.reduce((a, i) => a + i.tasks.length, 0);
+  const daily = ivs.length === 1 && /daily|harian/i.test(ivs[0].interval);
+  const pre = /pre ?used? |pre use|check before/i.test(f.title + ' ' + ivs.map(i => i.interval).join(' ')) && ivs.length === 1;
+  const elec = /electric/i.test(f.cat) || /electric/i.test(f.title);
+  let label, cls;
+  if (pre) { label = 'Pre-use inspection'; cls = 'k4'; }
+  else if (f.logsheet && kind === 'logsheet') { label = 'Logsheet harian'; cls = 'k1'; }
+  else if (f.logsheet && f.tasklist && daily && kind !== 'tasklist') { label = 'Harian · checklist + logsheet'; cls = 'k1'; }
+  else if (f.logsheet && !f.tasklist) { label = 'Logsheet harian'; cls = 'k1'; }
+  else if (daily || /daily/i.test(f.title)) { label = elec ? 'Harian elektrik' : 'Checklist harian'; cls = elec ? 'k2' : 'k1'; }
+  else { label = 'Perawatan berkala'; cls = 'k3'; }
+  const freq = [];
+  if (kind !== 'logsheet' && ivs.length && !daily && !pre) ivs.forEach(i => freq.push(pick(E.ivParts(i.interval).en, E.ivParts(i.interval).id).replace(/^every\s+/i, '').replace(/^setiap\s+/i, '')));
+  if (daily || pre) freq.push(pre ? t('Sebelum dipakai') : t('Harian'));
+  if (f.logsheet && kind === 'logsheet') { const n = f.logsheet.times.length; const h = n ? Math.round(24 / n) : 0; if (h) freq.push(t('Tiap {h} jam', { h })); }
+  const sg = (f.signs || []).join(' ');
+  const role = /electrician/i.test(sg) || (elec && !/motoris/i.test(sg)) || /^F-(29\d|30\d|31[0-2])$/.test(f.code) ? 'Electrician' : /instrument/i.test(f.cat) ? 'Instrument' : /motoris/i.test(sg) ? t('Motoris / mekanik') : /hte/i.test(f.cat) ? t('Operator / mekanik') : t('Mekanik');
+  const cnt = [];
+  if (f.tasklist && kind !== 'logsheet') cnt.push(ivs.length > 1 ? t('{n} tugas di {i} interval', { n: nT, i: ivs.length }) : t('{n} tugas', { n: nT }));
+  if (f.logsheet && kind !== 'tasklist') cnt.push(t('{n} parameter', { n: f.logsheet.params.length }));
+  const app = /genset/i.test(f.subject) ? 'Genset' : /industrial/i.test(f.subject) ? 'Industrial' : (/^engine\s/i.test(f.subject) && /engine/i.test(f.cat) ? t('Genset & industrial') : '');
+  return { label: t(label), cls, freq, role, cnt, app };
+}
+function formRow(f, kind) {
+  const i = formInfo(f, kind); const fr = i.freq.slice(0, 7);
+  return `<div class="fr1"><div class="fr2">${i.app ? `<b class="app">${esc(i.app)}</b>` : ''}<span class="k ${i.cls}">${esc(i.label)}</span><span class="code">${esc(f.code)}</span></div>` +
+    (fr.length ? `<div class="frq">${fr.map(x => `<span>${esc(x)}</span>`).join('')}${i.freq.length > 7 ? `<span>+${i.freq.length - 7}</span>` : ''}</div>` : '') +
+    `<div class="who">${esc([i.role, ...i.cnt].join(' · '))}</div></div>`;
+}
+/* search: 0 = name starts with it, 1 = a word starts with it, 2 = it appears anywhere in the name,
+   3 = every typed word appears in the name or form numbers, -1 = no match */
+function eqRank(s, q) {
+  q = String(q || '').trim().toLowerCase().replace(/\s+/g, ' '); if (!q) return 0;
+  const n = s.name.toLowerCase().replace(/\s+/g, ' ');
+  if (n.startsWith(q)) return 0;
+  if ((' ' + n).includes(' ' + q) || n.split(/[\s\-()&/,.]+/).some(w => w.startsWith(q))) return 1;
+  if (n.includes(q)) return 2;
+  const hay = n + ' ' + s.forms.map(f => f.subject.toLowerCase() + ' ' + f.code.toLowerCase() + ' ' + f.code.slice(2)).join(' ');
+  if (q.split(' ').every(w => hay.includes(w))) return 3;
+  return -1;
+}
+function cats() { return [...new Set(forms().map(f => f.cat))].sort(); }
+function recId(f, kind, iid, date) { return kind === 'logsheet' ? f.code + '_L_' + date : f.code + '_' + iid + '_' + date; }
+function recList() { return Object.values(S.recs).filter(r => formBy(r.formKey)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || 0) - (a.updatedAt || 0)); }
+function filledSlots(f, r) { return f.logsheet.times.filter(x => E.slotFilled((r.readings || {})[x])); }
+function fname(s) { return s.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim(); }
+function dailyIv(f) { return (f.tasklist || []).find(iv => /daily|harian|pre ?use|check before/i.test(iv.interval)) || null; }
+function sibling(r) {
+  return null; /* checklist and logsheet are separate entries */
+  const f = formBy(r.formKey); if (!f) return null;
+  if (r.kind === 'logsheet') { const d = dailyIv(f); return d ? S.recs[recId(f, 'tasklist', d.iid, r.date)] || null : null; }
+  const d = dailyIv(f); return f.logsheet && d && d.iid === r.iid ? S.recs[recId(f, 'logsheet', null, r.date)] || null : null;
+}
+
+/* ---------- local database (IndexedDB, one per account) ---------- */
+const DB = {
+  db: null, mem: { entries: {}, outbox: {}, meta: {} },
+  open(name) { return new Promise(ok => { try { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('entries', { keyPath: 'id' }); d.createObjectStore('outbox', { keyPath: 'id' }); d.createObjectStore('meta', { keyPath: 'k' }); }; r.onsuccess = () => { this.db = r.result; ok(); }; r.onerror = () => { this.db = null; ok(); }; } catch (e) { this.db = null; ok(); } }); },
+  tx(store, mode, fn) { return new Promise((ok, no) => { const t = this.db.transaction(store, mode); const rq = fn(t.objectStore(store)); t.oncomplete = () => ok(rq && rq.result); t.onerror = () => no(t.error); }); },
+  async all(s) { return this.db ? this.tx(s, 'readonly', st => st.getAll()) : Object.values(this.mem[s]); },
+  async get(s, k) { return this.db ? this.tx(s, 'readonly', st => st.get(k)) : this.mem[s][k]; },
+  async put(s, v) { if (!this.db) { this.mem[s][v.id || v.k] = v; return; } return this.tx(s, 'readwrite', st => st.put(v)); },
+  async del(s, k) { if (!this.db) { delete this.mem[s][k]; return; } return this.tx(s, 'readwrite', st => st.delete(k)); }
+};
+
+/* ---------- storage (offline-first: local first, queue, sync) ---------- */
+async function saveRec(r) {
+  r = JSON.parse(JSON.stringify(r)); r.updatedAt = Date.now(); r.by = S.user.username; r.acct = S.user.username; r.rigName = S.user.rig || S.user.username;
+  S.recs[r.id] = r; ls.del(dk(r.id));
+  await DB.put('entries', r); await DB.put('outbox', { id: r.id, op: 'save' }); scheduleSync(600); updSync();
+  return r;
+}
+async function delRec(id) { delete S.recs[id]; await DB.del('entries', id); await DB.put('outbox', { id, op: 'del' }); scheduleSync(600); updSync(); }
+const canEdit = () => !!S.user && S.user.role === 'rig';
+const SECS = { rig: ['isi', 'riwayat', 'pustaka'], spv: ['riwayat', 'pustaka'], admin: ['akun', 'riwayat', 'pustaka'] };
+const homeSec = () => SECS[S.user.role][0];
+const ROLE_L = { rig: 'Rig', spv: 'Supervisor', admin: 'Admin' };
+function setSync(k, v) { S.sync = [k, v]; const el = $('#sync'); if (el) el.textContent = t(k, v) + (API.demo ? ' · ' + t('Mode demo') : ''); }
+async function updSync() {
+  if (!S.user) { setSync('Belum masuk'); return; }
+  const n = (await DB.all('outbox')).length;
+  if (S.syncing) return setSync('Menyinkronkan…');
+  if (!navigator.onLine) return setSync(n ? 'Offline · {n} menunggu dikirim' : 'Offline · data tersimpan di perangkat', { n });
+  if (S.syncErr) return setSync('Gagal sinkron · {n} menunggu dikirim', { n });
+  setSync(n ? '{n} menunggu dikirim' : 'Tersinkron · {n} entri', { n: n || Object.keys(S.recs).length });
+}
+let syncT = null;
+function scheduleSync(ms) { clearTimeout(syncT); syncT = setTimeout(syncNow, ms == null ? 0 : ms); }
+async function syncNow() {
+  if (!S.user || S.syncing) return; if (!navigator.onLine) return updSync();
+  S.syncing = true; S.syncErr = false; setSync('Menyinkronkan…'); let changed = false;
+  try {
+    if (canEdit()) {
+      const box = await DB.all('outbox');
+      const saves = box.filter(o => o.op === 'save'); const dels = box.filter(o => o.op === 'del');
+      for (let i = 0; i < saves.length; i += 25) {
+        const part = saves.slice(i, i + 25); const entries = []; for (const o of part) { const e = await DB.get('entries', o.id); if (e) entries.push(e); else await DB.del('outbox', o.id); }
+        if (entries.length) { await API.call('save', { token: S.token, entries }); for (const e of entries) { const cur = await DB.get('entries', e.id); if (cur && cur.updatedAt === e.updatedAt) await DB.del('outbox', e.id); } }
+      }
+      for (const o of dels) { await API.call('del', { token: S.token, id: o.id }); await DB.del('outbox', o.id); }
+    }
+    let since = (await DB.get('meta', 'lastPull')); since = since ? since.v : 0; let more = true;
+    const pend = new Set((await DB.all('outbox')).map(o => o.id));
+    while (more) {
+      const j = await API.call('pull', { token: S.token, since, rig: 'all', limit: 300 });
+      for (const e of j.entries) {
+        const own = S.user.role === 'rig'; const id = own ? e.id : e.acct + '~' + e.id; since = Math.max(since, e.srvUpdated || 0);
+        if (own && pend.has(id)) continue;
+        if (e.deleted) { if (S.recs[id]) { delete S.recs[id]; changed = true; } await DB.del('entries', id); continue; }
+        const cur = S.recs[id]; if (own && cur && (cur.updatedAt || 0) > (e.updatedAt || 0)) continue;
+        e.id = id; if (!own) e.rigName = e.rigName; S.recs[id] = e; await DB.put('entries', e); changed = true;
+      }
+      more = j.more; await DB.put('meta', { k: 'lastPull', v: since });
+    }
+    S.lastSync = Date.now();
+  } catch (e) {
+    if (e.code === 'auth') { S.syncing = false; return logout(true); }
+    if (e.code !== 'offline') S.syncErr = true;
+  } finally { S.syncing = false; }
+  await updSync();
+  if (changed && !(S.view === 'flow' && S.step >= 4) && !document.querySelector('#mdl .mbox')) render();
+}
+
+/* ---------- session, login, account ---------- */
+const ERR = { bad_credentials: 'Username atau password salah.', too_many_attempts: 'Terlalu banyak percobaan. Coba lagi 10 menit lagi.', offline: 'Tidak ada koneksi internet.', wrong_password: 'Password lama salah.', weak_password: 'Password minimal 6 karakter.', same_password: 'Password baru harus berbeda dari yang lama.', bad_username: 'Username 3–30 karakter: huruf kecil, angka, titik, strip.', username_taken: 'Username sudah dipakai.', bad_role: 'Peran tidak valid.', forbidden: 'Tidak punya izin.', cannot_delete_self: 'Tidak bisa menghapus akun sendiri.', cannot_demote_self: 'Tidak bisa menonaktifkan atau menurunkan akun sendiri.', need_one_admin: 'Harus ada minimal satu Admin aktif.', not_setup: 'Backend belum disiapkan (jalankan setup di Apps Script).', server: 'Server tidak merespons dengan benar.' };
+const errMsg = e => t(ERR[e && e.code] || (e && e.message) || 'Terjadi kesalahan.');
+async function startSession(sess) {
+  S.user = sess.user; S.token = sess.token; S.users = null; S.recs = {};
+  await DB.open('dmsplus-' + S.user.username); (await DB.all('entries')).forEach(e => S.recs[e.id] = e);
+  prefs = ls.get('lt_prefs_' + S.user.username, {});
+  route(); updSync(); scheduleSync(100);
+  if (S.user.mustChange) openPw(true);
+}
+function logout(expired) {
+  const go_ = () => { ls.del(SESS_KEY); S.user = null; S.token = null; S.recs = {}; S.users = null; S.view = 'home'; $('#mdl').innerHTML = ''; $('#ov').innerHTML = ''; $('#xov').innerHTML = ''; history.replaceState(null, '', location.pathname); render(); setSync('Belum masuk'); if (expired === true) toast(t('Sesi berakhir. Silakan masuk lagi.')); };
+  if (expired === true) return go_();
+  DB.all('outbox').then(b => b.length ? confirmBox(t('Ada {n} data yang belum terkirim. Data tetap aman di perangkat dan dikirim setelah Anda masuk lagi dengan akun ini. Keluar?', { n: b.length }), go_) : go_());
+}
+function vLogin() {
+  return `<div class="login card"><h2>${t('Masuk')}</h2><p class="mut" style="margin:0 0 14px">${t('Gunakan akun yang diberikan Admin.')}</p>
+  <form id="loginf" autocomplete="on"><label class="f">${t('Username')}<input class="inp" name="username" autocomplete="username" autocapitalize="none" required></label>
+  <label class="f" style="margin-top:10px">${t('Password')}<span class="pwrow"><input class="inp" name="password" type="password" autocomplete="current-password" required><button type="button" class="btn s" data-eye>${t('Lihat')}</button></span></label>
+  <div class="err" id="lerr" hidden></div><div class="btns" style="margin-top:14px"><button class="btn p" type="submit">${t('Masuk')}</button><button class="btn" type="button" data-forgot>${t('Lupa password?')}</button></div></form>
+  ${API.demo ? `<div class="demo">${t('Mode demo (belum terhubung ke server). Akun contoh:')}<br><code>admin / admin123</code> · <code>rig-402 / rig123</code> · <code>spv / spv123</code></div>` : ''}</div>`;
+}
+const mdl = (h, forced) => { $('#mdl').innerHTML = `<div class="mdlbg" ${forced ? '' : 'data-mclose'}><div class="mbox card">${h}</div></div>`; const f = $('#mdl input,#mdl select'); if (f) f.focus(); };
+const mclose = () => { $('#mdl').innerHTML = ''; };
+function openForgot() {
+  mdl(`<h3>${t('Lupa password')}</h3><p class="mut">${t('Masukkan username Anda. Jika akun punya email, password sementara dikirim ke email. Jika tidak, Admin akan menerima permintaan dan memberi tahu password Anda.')}</p>
+  <form id="forgotf"><label class="f">${t('Username')}<input class="inp" name="username" autocapitalize="none" required></label><div class="err" id="ferr" hidden></div><div class="btns" style="margin-top:14px;justify-content:flex-end"><button type="button" class="btn" data-mclose>${t('Batal')}</button><button class="btn p" type="submit">${t('Kirim permintaan')}</button></div></form>`);
+}
+function openPw(forced) {
+  mdl(`<h3>${forced ? t('Ganti password Anda') : t('Ganti password')}</h3>${forced ? `<p class="mut">${t('Demi keamanan, ganti password sementara Anda dengan yang baru.')}</p>` : ''}
+  <form id="pwf"><label class="f">${t('Password lama')}<input class="inp" name="old" type="password" autocomplete="current-password" required></label>
+  <label class="f" style="margin-top:10px">${t('Password baru (min. 6 karakter)')}<input class="inp" name="n1" type="password" autocomplete="new-password" required></label>
+  <label class="f" style="margin-top:10px">${t('Ulangi password baru')}<input class="inp" name="n2" type="password" autocomplete="new-password" required></label>
+  <div class="err" id="perr" hidden></div><div class="btns" style="margin-top:14px;justify-content:flex-end">${forced ? '' : `<button type="button" class="btn" data-mclose>${t('Batal')}</button>`}<button class="btn p" type="submit">${t('Simpan password')}</button></div></form>`, forced);
+}
+function openAccount() {
+  const u = S.user; mdl(`<h3>${esc(u.name || u.username)}</h3><div class="kv"><span>Username</span><b>${esc(u.username)}</b><span>${t('Peran')}</span><b>${esc(ROLE_L[u.role])}</b>${u.rig ? `<span>Rig</span><b>${esc(u.rig)}</b>` : ''}<span>${t('Sinkron terakhir')}</span><b>${S.lastSync ? esc(new Date(S.lastSync).toLocaleString()) : '-'}</b></div>
+  <div class="btns" style="margin-top:16px"><button class="btn" data-syncnow>${t('Sinkron sekarang')}</button><button class="btn" data-pw>${t('Ganti password')}</button><button class="btn o" data-logout>${t('Keluar')}</button><button class="btn" data-mclose>${t('Tutup')}</button></div>`);
+}
+function renderNav() {
+  const top = $('#topnav'); if (!top) return; top.hidden = !S.user; const chip = $('#userchip');
+  if (chip) { chip.hidden = !S.user; if (S.user) { const nm = S.user.name || S.user.username; chip.textContent = nm.toLowerCase() === ROLE_L[S.user.role].toLowerCase() ? nm : nm + ' · ' + ROLE_L[S.user.role]; } }
+  if (!S.user) { $('#nav').innerHTML = ''; return; }
+  const L = { isi: 'Isi Form', riwayat: 'Riwayat', pustaka: 'Database Form', akun: 'Akun' }; const cur = S.view === 'flow' ? 'isi' : S.sec;
+  $('#nav').innerHTML = SECS[S.user.role].map(k => `<button data-go="${k}" class="${k === cur ? 'on' : ''}">${t(L[k])}</button>`).join('');
+}
+
+/* ---------- admin: accounts ---------- */
+async function loadUsers() { try { const j = await API.call('users', { token: S.token }); S.users = j.users; S.usersErr = null; } catch (e) { if (e.code === 'auth') return logout(true); S.usersErr = errMsg(e); S.users = S.users || []; } if (S.view === 'home' && S.sec === 'akun' && !document.querySelector('#mdl .mbox')) render(); }
+function vAkun() {
+  if (!S.users) { loadUsers(); return `<div class="empty">${t('Memuat akun…')}</div>`; }
+  const l = S.users; const rq = l.filter(u => u.resetReq).length;
+  let h = `<div class="btns" style="justify-content:space-between;margin-bottom:12px"><div><b style="font-size:18px">${t('{n} akun', { n: l.length })}</b>${rq ? ` <span class="badge w">${t('{n} permintaan lupa password', { n: rq })}</span>` : ''}</div><div class="btns"><button class="btn" data-urefresh>${t('Muat ulang')}</button><button class="btn p" data-uadd>${t('Tambah akun')}</button></div></div>`;
+  if (S.usersErr) h += `<div class="err">${esc(S.usersErr)}</div>`;
+  h += '<div class="recs">' + l.map(u => `<div class="rec ${u.active ? '' : 'inactive'}"><span class="k ${u.role === 'rig' ? 't' : ''}">${esc(ROLE_L[u.role]).toUpperCase()}</span><div><b>${esc(u.username)}</b> <small>· ${esc(u.name || '-')}${u.rig ? ' · ' + esc(u.rig) : ''}${u.email ? ' · ' + esc(u.email) : ''}</small><br><small>Password: <code class="pw">${S.showPw[u.username] ? esc(u.password) : '••••••••'}</code> <button class="btn s" data-upw="${esc(u.username)}">${S.showPw[u.username] ? t('Sembunyikan') : t('Lihat')}</button></small> ${u.active ? '' : `<span class="badge b">${t('Nonaktif')}</span>`} ${u.resetReq ? `<span class="badge w">${t('Minta reset password')}</span>` : ''} ${u.mustChange ? `<span class="badge">${t('Wajib ganti')}</span>` : ''}${u.lastLogin ? `<br><small class="mut">${t('Login terakhir')}: ${esc(new Date(+u.lastLogin).toLocaleString())}</small>` : ''}</div><div class="btns"><button class="btn s" data-uedit="${esc(u.username)}">${t('Edit')}</button>${u.resetReq ? `<button class="btn s" data-uclear="${esc(u.username)}">${t('Selesai')}</button>` : ''}<button class="btn s" data-udel="${esc(u.username)}" style="color:var(--bad)">${t('Hapus')}</button></div></div>`).join('') + '</div>';
+  return h;
+}
+const genPw = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let p = ''; for (let i = 0; i < 8; i++) p += c[Math.floor(Math.random() * c.length)]; return p; };
+function openUser(username) {
+  const u = username ? S.users.find(x => x.username === username) : { username: '', name: '', role: 'rig', rig: '', email: '', active: true, password: '' };
+  mdl(`<h3>${username ? t('Edit akun') : t('Tambah akun')}</h3><form id="userf" data-orig="${esc(username || '')}">
+  <label class="f">Username<input class="inp" name="username" value="${esc(u.username)}" autocapitalize="none" required></label>
+  <label class="f" style="margin-top:10px">${t('Nama')}<input class="inp" name="name" value="${esc(u.name)}"></label>
+  <label class="f" style="margin-top:10px">${t('Peran')}<select class="inp" name="role"><option value="rig" ${u.role === 'rig' ? 'selected' : ''}>Rig</option><option value="spv" ${u.role === 'spv' ? 'selected' : ''}>Supervisor</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option></select></label>
+  <label class="f" style="margin-top:10px" id="rigf">${t('Nama rig (tampil di form)')}<input class="inp" name="rig" value="${esc(u.rig)}" placeholder="PDSI #40.4/LDW2000-E"></label>
+  <label class="f" style="margin-top:10px">Email (${t('opsional, untuk reset otomatis')})<input class="inp" name="email" type="email" value="${esc(u.email)}"></label>
+  <label class="f" style="margin-top:10px">Password${username ? ' (' + t('kosongkan jika tidak diubah') + ')' : ''}<span class="pwrow"><input class="inp" name="password" value="${username ? '' : genPw()}" ${username ? '' : 'required'}><button type="button" class="btn s" data-genpw>${t('Acak')}</button></span></label>
+  <label class="chk"><input type="checkbox" name="active" ${u.active ? 'checked' : ''}> ${t('Akun aktif')}</label>
+  <div class="err" id="uerr" hidden></div><div class="btns" style="margin-top:14px;justify-content:flex-end"><button type="button" class="btn" data-mclose>${t('Batal')}</button><button class="btn p" type="submit">${t('Simpan')}</button></div></form>`);
+  const rl = $('#userf [name=role]'), rf = $('#rigf'); const sh = () => rf.hidden = rl.value !== 'rig'; rl.onchange = sh; sh();
+}
+const fbox = (id, m) => { const e = $(id); if (e) { e.textContent = m; e.hidden = !m; } };
+document.addEventListener('submit', async e => {
+  const f = e.target; e.preventDefault(); const q = n => f.elements[n] && f.elements[n].value;
+  if (f.id === 'loginf') {
+    const b = f.querySelector('[type=submit]'); b.disabled = true; fbox('#lerr', '');
+    try { const j = await API.call('login', { username: q('username'), password: q('password') }); const sess = { token: j.token, user: j.user }; ls.set(SESS_KEY, sess); await startSession(sess); }
+    catch (er) { fbox('#lerr', errMsg(er)); } finally { b.disabled = false; }
+  }
+  if (f.id === 'forgotf') { try { const j = await API.call('forgot', { username: q('username') }); mdl(`<h3>${t('Permintaan terkirim')}</h3><p>${j.emailed ? t('Password sementara dikirim ke email akun tersebut.') : t('Jika akun terdaftar, Admin sudah menerima permintaan Anda. Hubungi Admin untuk password baru.')}</p><div class="btns" style="justify-content:flex-end"><button class="btn p" data-mclose>${t('Tutup')}</button></div>`); } catch (er) { fbox('#ferr', errMsg(er)); } }
+  if (f.id === 'pwf') {
+    if (q('n1') !== q('n2')) return fbox('#perr', t('Password baru tidak sama.'));
+    try { const j = await API.call('changePassword', { token: S.token, oldPassword: q('old'), newPassword: q('n1') }); S.token = j.token; S.user = j.user; ls.set(SESS_KEY, { token: j.token, user: j.user }); mclose(); toast(t('Password diganti.')); renderNav(); }
+    catch (er) { if (er.code === 'auth') return logout(true); fbox('#perr', errMsg(er)); }
+  }
+  if (f.id === 'userf') {
+    const user = { username: q('username'), name: q('name'), role: q('role'), rig: q('rig'), email: q('email'), password: q('password'), active: f.elements.active.checked };
+    try { const j = await API.call('userSave', { token: S.token, user, originalUsername: f.dataset.orig || undefined }); S.users = j.users; mclose(); render(); toast(t('Akun disimpan.')); }
+    catch (er) { if (er.code === 'auth') return logout(true); fbox('#uerr', errMsg(er)); }
+  }
+});
+
+/* ---------- libraries & export ---------- */
+const loaded = {};
+function loadScript(src) { return loaded[src] || (loaded[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; no(new Error(t('Gagal memuat {s}', { s: src }))); }; document.head.appendChild(s); })); }
+async function libs(kind) {
+  if (kind === 'pdf') { await loadScript('lib/jspdf.umd.min.js'); await loadScript('lib/jspdf.plugin.autotable.min.js'); return window.jspdf.jsPDF; }
+  await loadScript('lib/exceljs.min.js'); await loadScript('lib/jszip.min.js'); window.ExcelJS.JSZip = window.JSZip; return window.ExcelJS;
+}
+async function doExport(id, type, btn) {
+  const r = (S.rec && S.rec.id === id) ? S.rec : S.recs[id]; const f = r && formBy(r.formKey);
+  if (!f) return toast(t('Data atau form tidak ditemukan.'));
+  const old = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.textContent = t('Menyiapkan…'); }
+  try {
+    const iv = r.kind === 'tasklist' ? E.intervalOf(f, r) : null; const sib = sibling(r);
+    const recLog = r.kind === 'logsheet' ? r : (sib && sib.kind === 'logsheet' ? sib : null);
+    const recTask = r.kind === 'tasklist' ? r : (sib && sib.kind === 'tasklist' ? sib : null);
+    const base = f.code + ' ' + f.subject + (iv ? ' ' + E.ivParts(iv.interval).en : (r.kind === 'logsheet' ? ' Logsheet' : '')) + ' ' + r.date;
+    let data, name; const fx = Object.assign({}, f, { title: ttl(f, r.kind) });
+    if (type === 'smp-xlsx') { const X = await libs('xlsx'); data = await E.smpXlsx(X, fx, recLog, recTask, S.logo); name = base + '.xlsx'; }
+    if (type === 'smp-pdf') { const P = await libs('pdf'); data = E.smpPdf(P, fx, recLog, recTask, S.logo); name = base + '.pdf'; }
+    if (type === 'dms') {
+      const X = await libs('xlsx');
+      if (r.kind === 'logsheet') { data = await E.dmsLogsheetXlsx(X, f, r); name = 'DMS_logsheet_' + (r.equipId || f.code) + '_' + (f.logsheet.detailId || 'NA') + '_' + r.date + '.xlsx'; }
+      else { data = await E.dmsTasklistXlsx(X, f, r); name = 'DMS_tasklist_' + (r.equipId || f.code) + '_' + (iv.detailId || 'NA') + '_' + r.date + '.xlsx'; }
+    }
+    let html; if (type === 'dms') html = await dmsPreviewHTML(data); else if (type === 'smp-pdf') html = await pdfPreviewHTML(data); else html = await xlsxPreviewHTML(await libs('xlsx'), data);
+    showExport({ name: fname(name), data, html });
+  } catch (e) { if (e && e.code === 'declined') toast(t('Download dibatalkan.')); else toast(t('Export gagal: {m}', { m: e.message || e.code || e })); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = old; } }
+}
+const XI = {
+  xl: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1d6f42"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  pdf: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#d93025"/><path d="M14 2v5h5" fill="#fff" fill-opacity=".45"/><text x="12" y="17" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff" font-family="Arial,sans-serif">PDF</text></svg>' };
+function exportBtns(id) { return `<button class="btn s xb" data-x="smp-xlsx" data-id="${esc(id)}">${XI.xl}Excel SMP</button><button class="btn s xb" data-x="smp-pdf" data-id="${esc(id)}">${XI.pdf}PDF SMP</button><button class="btn s xb" data-x="dms" data-id="${esc(id)}">${XI.xl}Excel DMS</button>`; }
+async function dmsPreviewHTML(data) {
+  const z = await window.JSZip.loadAsync(data); const x = await z.file('xl/worksheets/sheet1.xml').async('string');
+  const doc = new DOMParser().parseFromString(x, 'application/xml'); let h = '<table class="dmsx">';
+  doc.querySelectorAll('row').forEach(r => { h += '<tr>' + [...r.querySelectorAll('c')].map(c => `<td class="s${c.getAttribute('s') || 0}">${esc(c.textContent)}</td>`).join('') + '</tr>'; });
+  return h + '</table>';
+}
+const b64 = u8 => { let s = ''; const a = u8 instanceof Uint8Array ? u8 : new Uint8Array(u8); for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); };
+async function xlsxPreviewHTML(X, data) {
+  const wb = new X.Workbook(); await wb.xlsx.load(data); const ws = wb.worksheets[0];
+  const nc = ws.columnCount, nr = ws.rowCount; const cw = [], rh = [];
+  for (let c = 1; c <= nc; c++) cw.push(Math.round(((ws.getColumn(c).width || 8.43) * 7 + 5)));
+  for (let r = 1; r <= nr; r++) rh.push(Math.round((ws.getRow(r).height || 15) * 4 / 3));
+  const colX = [0]; cw.forEach(w => colX.push(colX[colX.length - 1] + w)); const rowY = [0]; rh.forEach(h => rowY.push(rowY[rowY.length - 1] + h));
+  const span = {}, skip = new Set();
+  (ws.model.merges || []).forEach(m => { const [a, b] = m.split(':'); const p = k => { const mm = /([A-Z]+)(\d+)/.exec(k); let c = 0; for (const ch of mm[1]) c = c * 26 + ch.charCodeAt(0) - 64; return [c, +mm[2]]; }; const [c1, r1] = p(a), [c2, r2] = p(b); span[r1 + ':' + c1] = [r2 - r1 + 1, c2 - c1 + 1]; for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (r !== r1 || c !== c1) skip.add(r + ':' + c); });
+  const col = o => o && o.argb ? '#' + o.argb.slice(2) : null; const bd = b => b && b.style ? ({ thin: '1px', hair: '1px', medium: '2px', thick: '3px', double: '3px' }[b.style] || '1px') + ' ' + (b.style === 'hair' || b.style === 'dotted' ? 'dotted' : b.style === 'double' ? 'double' : 'solid') + ' ' + (col(b.color) || '#000') : '';
+  let h = `<div class="xlwrap" style="position:relative;width:${colX[nc]}px"><table class="xl" style="width:${colX[nc]}px"><colgroup>${cw.map(w => `<col style="width:${w}px">`).join('')}</colgroup>`;
+  for (let r = 1; r <= nr; r++) {
+    h += `<tr style="height:${rh[r - 1]}px">`;
+    for (let c = 1; c <= nc; c++) {
+      if (skip.has(r + ':' + c)) continue; const cell = ws.getCell(r, c); const sp = span[r + ':' + c]; const st = cell.style || {}; const f = st.font || {}, al = st.alignment || {}, bo = st.border || {};
+      let css = `font-size:${f.size || 11}px;`; if (f.size) css = `font-size:${Math.round(f.size * 4 / 3)}px;`; else css = 'font-size:15px;';
+      if (f.bold) css += 'font-weight:700;'; if (f.italic) css += 'font-style:italic;'; if (col(f.color)) css += `color:${col(f.color)};`;
+      if (st.fill && st.fill.fgColor && col(st.fill.fgColor)) css += `background:${col(st.fill.fgColor)};`;
+      css += `text-align:${al.horizontal === 'centerContinuous' ? 'center' : al.horizontal || 'left'};vertical-align:${al.vertical === 'middle' ? 'middle' : al.vertical === 'top' ? 'top' : 'bottom'};white-space:${al.wrapText ? 'pre-wrap' : 'nowrap'};`;
+      ['top', 'right', 'bottom', 'left'].forEach(k => { const v = bd(bo[k]); if (v) css += `border-${k}:${v};`; });
+      let txt = ''; try { txt = cell.text; } catch (e) { txt = String(cell.value || ''); }
+      h += `<td style="${css}"${sp ? ` rowspan="${sp[0]}" colspan="${sp[1]}"` : ''}>${esc(txt || '')}</td>`;
+    }
+    h += '</tr>';
+  }
+  h += '</table>';
+  (ws.getImages() || []).forEach(im => { try { const img = wb.getImage(im.imageId); const tl = im.range.tl; const c = tl.col != null ? tl.col : tl.nativeCol, r = tl.row != null ? tl.row : tl.nativeRow; const x = colX[Math.floor(c)] + (c % 1) * (cw[Math.floor(c)] || 0), y = rowY[Math.floor(r)] + (r % 1) * (rh[Math.floor(r)] || 0); const w = im.range.ext ? im.range.ext.width : 118, hh = im.range.ext ? im.range.ext.height : 42; h += `<img src="data:image/${img.extension || 'png'};base64,${img.base64 || b64(img.buffer)}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${hh}px" alt="">`; } catch (e) { } });
+  return h + '</div>';
+}
+async function pdfPreviewHTML(data) {
+  await loadScript('lib/pdf.min.js');
+  const L = window.pdfjsLib; L.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+  const doc = await L.getDocument({ data: new Uint8Array(data).slice() }).promise; let h = '<div class="pdfp">';
+  for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i); const vp = pg.getViewport({ scale: 2 }); const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; h += `<img src="${cv.toDataURL('image/png')}" alt="${t('Halaman')} ${i}">`; }
+  return h + '</div>';
+}
+function showExport(x) {
+  S.px = x;
+  $('#xov').innerHTML = `<div class="ov xov" data-xclose><div class="drawer pv"><div class="btns" style="justify-content:space-between;align-items:center"><h2 style="font-size:20px">${t('Preview Export')} · ${esc(x.name)}</h2></div><div class="xprev">${x.html}</div><div class="xbar"><button class="btn" data-xclose>${t('Batal')}</button><button class="btn pri" data-xsave>${t('Simpan File')}</button></div></div></div>`;
+  const w = document.querySelector('#xov .xlwrap'), bx = document.querySelector('#xov .xprev'); if (w && bx) { const z = (bx.clientWidth - 14) / w.offsetWidth; if (z < 1) w.style.zoom = z; }
+}
+
+const IC = {
+  log: '<svg viewBox="0 0 56 56" fill="none"><rect x="6" y="8" width="44" height="40" rx="6" fill="#0b6fa0"/><path d="M12 38l8-9 7 5 9-12 8 7" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="22" r="3.5" fill="#db1f30"/></svg>',
+  task: '<svg viewBox="0 0 56 56" fill="none"><rect x="10" y="6" width="36" height="44" rx="6" fill="#b0c135"/><rect x="20" y="3" width="16" height="8" rx="3" fill="#333"/><path d="M17 22l3 3 6-6M17 35l3 3 6-6" stroke="#333" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 23h8M31 36h8" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>'
+};
+
+/* ---------- views ---------- */
+function render() {
+  renderNav();
+  const app = $('#app'); if (!S.lib) return;
+  if (!S.user) { app.innerHTML = vLogin(); return; }
+  app.innerHTML = S.view === 'flow' ? vIsi() : vHome();
+}
+function stepsBar() {
+  return `<div class="steps"><button data-back class="back"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('Kembali')}</button></div>`;
+}
+const CATC = { 'BOP System': ['#fde8e8', '#b42318'], 'Circulating': ['#e0f2fe', '#075985'], 'Electric': ['#fef3c7', '#92400e'], 'Engine': ['#dcfce7', '#166534'], 'HTE': ['#ede9fe', '#5b21b6'], 'Hoisting': ['#ffedd5', '#9a3412'], 'Instrument': ['#cffafe', '#155e75'], 'Rotating': ['#fce7f3', '#9d174d'], 'Supporting': ['#e5e7eb', '#374151'], 'Top Drive': ['#e0e7ff', '#3730a3'] };
+const tagSt = c => { const k = CATC[c]; return k ? ` style="background:${k[0]};color:${k[1]}"` : ''; };
+function chips(list, cur, attr, one) { return '<div class="chips' + (one ? ' one' : '') + '">' + [['', t('Semua')], ...list.map(c => [c, c])].map(([v, l]) => `<button data-${attr}="${esc(v)}" class="${cur === v ? 'on' : ''}">${esc(l)}</button>`).join('') + '</div>'; }
+function vIsi() {
+  let h = stepsBar();
+  if (S.step === 1) {
+    const nl = forms().filter(f => f.logsheet).length, nt = forms().filter(f => f.tasklist).length;
+    h += `<div class="big"><button class="choice" data-kind="logsheet">${IC.log}<h2>Logsheet</h2><p>${t('Pencatatan parameter operasi per jam — tekanan, temperatur, arus, tegangan, kondisi.')}</p><span class="badge">${t('{n} form SMP', { n: nl })}</span></button>
+    <button class="choice" data-kind="tasklist">${IC.task}<h2>Tasklist</h2><p>${t('Checklist perawatan per interval — harian, mingguan, per jam operasi.')}</p><span class="badge">${t('{n} form SMP', { n: nt })}</span></button></div>`;
+    const recent = recList().slice(0, 4);
+    if (recent.length) h += '<h3 class="sec">' + t('Lanjutkan entri terakhir') + '</h3><div class="recs">' + recent.map(recRow).join('') + '</div>';
+  }
+  if (S.step === 2) {
+    const subs = subjects(S.kind); const cs = [...new Set(subs.flatMap(s => [...s.cats]))].sort();
+    h += `<div class="srch"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input class="inp" id="eqq" placeholder="${t('Cari equipment atau nomor form…')}" value="${esc(S.eqq)}"></div>`;
+    h += chips(cs, S.cat, 'cat');
+    h += `<div class="grid" id="eqgrid">` +
+      subs.map(s => { const m = eqRank(s, S.eqq); const hide = (S.cat && !s.cats.has(S.cat)) || m < 0; return `<button class="eq" data-sj="${esc(s.key)}" ${hide ? 'hidden' : ''}><span class="tag"${tagSt([...s.cats][0])}>${esc([...s.cats][0])}</span><span><b>${esc(s.name)}</b><small>${esc(s.forms.map(f => f.code).join(' · '))}</small></span></button>`; }).join('') + '</div>';
+  }
+  if (S.step === 3) {
+    const s = subjects(S.kind).find(x => x.key === S.subj);
+    h += `<h2 style="font-size:24px;margin-bottom:12px">${esc(s ? s.name : '')}</h2><div class="recs">` + (s ? s.forms : []).map(f => {
+      const top = `<div class="mc3">${formRow(f, S.kind)}<div class="mut" style="font-size:13px">${esc(ttl(f, S.kind))} · ${esc(f.formNo)}</div></div>`;
+      if (S.kind === 'logsheet') return `<div class="card">${top}<div class="btns" style="margin-top:10px"><button class="btn p" data-form="${esc(f.code)}" data-log="1">${t('Isi logsheet')}</button></div></div>`;
+      return `<div class="card">${top}<div class="mut" style="font-size:13px;margin-top:8px">${t('pilih interval:')}</div><div class="ivs">` + f.tasklist.map(iv => `<button class="btn" data-form="${esc(f.code)}" data-iv="${esc(iv.iid)}">${esc(pick(E.ivParts(iv.interval).en, E.ivParts(iv.interval).id))} <span class="mut" style="font-weight:400">· ${t('{n} tugas', { n: iv.tasks.length })}</span></button>`).join('') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  if (S.step === 4) h += vFill();
+  return h;
+}
+function headFields(r) {
+  const fld = (k, l, ty, extra) => `<label class="f">${esc(l)}<input class="inp" data-h="${k}" type="${ty || 'text'}" value="${esc(r[k] || '')}" ${extra || ''}></label>`;
+  let h = '<div class="fields">' + fld('date', t('Tanggal'), 'date') + fld('rig', 'Rig') + fld('location', t('Lokasi / sumur')) + fld('equipId', 'Equipment ID') + fld('personnel', t('Personel on duty')) + fld('shm', 'Service hours meter (SHM)', 'text', 'inputmode="decimal"');
+  if (r.kind === 'tasklist') h += fld('sign', t('Sign (nama penanda tangan)'));
+  return h + fld('movable', 'Movable No') + '</div>';
+}
+function vFill() {
+  const f = formBy(S.code), r = S.rec;
+  let h = `<div class="form-head"><h2>${esc(ttl(f, S.kind))}</h2><div class="btns"><span class="badge">${esc(f.formNo)}</span><span class="badge">${esc(f.cat)}</span>${S.restored ? '<span class="badge w">' + t('Draf dipulihkan') + '</span>' : ''}<span class="badge ${S.recs[r.id] && S.recs[r.id].status !== 'draft' ? '' : 'w'}" id="savedb">${S.recs[r.id] ? (S.recs[r.id].status === 'draft' ? t('Draft') : t('Final')) : t('Belum disimpan')}</span></div></div>`;
+  h += '<div class="card">' + headFields(r) + '</div>';
+  if (r.kind === 'logsheet') {
+    const lg = f.logsheet; const filled = filledSlots(f, r); const ts = S.slot; const rd = (r.readings || {})[ts] || { v: {} };
+    h += `<h3 class="sec">${t('Jam pencatatan')} <span class="mut" style="font-size:14px;font-weight:400">· ${t('{a}/{b} terisi', { a: filled.length, b: lg.times.length })}</span></h3><div class="slots">` + lg.times.map(x => `<button class="slot ${filled.includes(x) ? 'f' : ''} ${x === ts ? 'on' : ''}" data-slot="${esc(x)}">${esc(x)}</button>`).join('') + '</div>';
+    h += `<div class="card"><h3 style="font-size:22px">${t('Jam {t}', { t: esc(ts) })}</h3>`;
+    if (lg.orient === 'col') h += `<p class="mut" style="margin:10px 0 6px;font-size:13px">${t('Equipment status')}</p><div class="seg" id="stseg">` + Object.entries(E.STATUS).map(([k, v]) => `<button data-s="${k}" class="${rd.st === k ? 'on' : ''}">${k} · ${v}</button>`).join('') + '</div>';
+    h += '<div class="params" style="margin-top:12px">';
+    let cat = null;
+    lg.params.forEach((p, k) => {
+      if (p.cat !== cat) { cat = p.cat; if (cat) h += `<div class="cat">${esc(cat)}</div>`; }
+      const v = (rd.v || {})[k] ?? ''; const hint = [p.unit, p.design ? t('Desain') + ': ' + p.design : ''].filter(Boolean).join(' · ');
+      const lbl = `<span>${esc(pick(p.en, p.id))}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ''}`;
+      if (p.opts) h += `<div class="pin">${lbl}<div class="seg opt" data-po="${k}">` + p.opts.map(o => `<button data-ov="${esc(o)}" class="${v === o ? 'on' : ''}">${esc(o)}</button>`).join('') + '</div></div>';
+      else h += `<label class="pin ${E.outOfRange(p, v) ? 'bad' : ''}">${lbl}<span class="u"><input class="inp" data-p="${k}" inputmode="decimal" value="${esc(v)}"></span></label>`;
+    });
+    h += `</div><label class="f" style="margin-top:12px">${t('Catatan jam {t}', { t: esc(ts) })}<input class="inp" data-note value="${esc(rd.note || '')}"></label>
+      <div class="btns" style="margin-top:14px"><button class="btn" data-save="slot">${t('Simpan Draft')}</button><button class="btn" data-save="next">${t('Simpan Draft & lanjut jam berikutnya')}</button><button class="btn p" data-save="final">${t('Simpan Final')}</button></div></div>`;
+    h += '<h3 class="sec">' + t('Ringkasan hari ini') + '</h3><div class="scroll card" style="padding:0">' + summaryTable(f, r, ts) + '</div>';
+    h += '<h3 class="sec">' + t('Tanda tangan') + '</h3><div class="card fields">' + E.signLabels(f).map((l, k) => `<label class="f">${esc(l)}<input class="inp" data-sign="${k}" value="${esc((r.signs || {})[k] || '')}"></label>`).join('') + '</div>';
+  } else {
+    const iv = E.intervalOf(f, r); const pr = E.progress(f, r); const ip = E.ivParts(iv.interval);
+    h += `<div class="prog"><b style="font-family:Outfit">${esc(pick(ip.en, ip.id))}</b><div class="bar"><i style="width:${pr}%"></i></div><b id="prv">${pr}%</b></div>`;
+    let cat = null;
+    h += `<div class="card"><div class="btns" style="justify-content:space-between"><b>Job Plans Check List</b><button class="btn s" data-allok>${t('Tandai sisanya OK')}</button></div>` + iv.tasks.map((tk, k) => {
+      const c = (r.checks || [])[k] || {}; let pre = '';
+      if (tk.cat && tk.cat !== cat) { cat = tk.cat; pre = `<div class="task"><div class="tc">${esc(cat)}</div></div>`; }
+      const sub = other(tk.en, tk.id);
+      return pre + `<div class="task"><div><p><b>${k + 1}.</b> ${esc(pick(tk.en, tk.id))}</p>${sub ? `<p class="id">${esc(sub)}</p>` : ''}</div><div class="seg" data-t="${k}">` + Object.entries(E.CHK).map(([key, l]) => `<button data-c="${key}" class="${c.s === key ? 'on' : ''}">${l === 'NOT OK' ? tr('Tidak OK') : l}</button>`).join('') + `</div>${c.s === 'nok' || c.n ? `<input class="inp note" data-tn="${k}" placeholder="${tr('Keterangan / temuan')}" value="${esc(c.n || '')}">` : ''}</div>`;
+    }).join('') + '</div>';
+    h += `<label class="f" style="margin-top:14px">${t('Catatan')}<textarea class="inp" data-h="catatan">${esc(r.catatan || '')}</textarea></label>`;
+    h += `<div class="btns" style="margin-top:14px"><button class="btn" data-save="draft">${t('Simpan Draft')}</button><button class="btn p" data-save="final">${t('Simpan Final')}</button></div>`;
+  }
+  h += `<h3 class="sec">${t('Export entri ini')}</h3><div class="btns">${exportBtns(r.id)}<span class="mut" style="font-size:13px">${t('Simpan dulu sebelum export agar data terbaru ikut.')}</span></div>`;
+  return h;
+}
+function cut(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+function summaryTable(f, r, ts) {
+  const lg = f.logsheet; const rv = (x, k) => (((r.readings || {})[x] || {}).v || {})[k] ?? '';
+  if (lg.orient === 'row') return '<table class="t"><thead><tr><th style="text-align:left">Item</th>' + lg.times.map(x => `<th>${esc(x)}</th>`).join('') + '</tr></thead><tbody>' +
+    lg.params.map((p, k) => `<tr><td style="text-align:left;white-space:normal;min-width:220px">${esc(pick(p.en, p.id))}</td>` + lg.times.map(x => `<td class="${x === ts ? 'on' : ''}" data-slot="${esc(x)}">${esc(rv(x, k))}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+  return '<table class="t"><thead><tr><th>' + t('Jam') + '</th><th>Status</th>' + lg.params.map(p => `<th title="${esc(p.en)}">${esc(cut(p.en, 14))}<br><span class="mut">${esc(p.unit || '')}</span></th>`).join('') + '<th>' + t('Catatan') + '</th></tr></thead><tbody>' +
+    lg.times.map(x => { const d = (r.readings || {})[x] || {}; return `<tr data-slot="${esc(x)}" class="${x === ts ? 'on' : ''}" style="cursor:pointer"><td><b>${esc(x)}</b></td><td>${esc(d.st || '')}</td>` + lg.params.map((p, k) => { const v = rv(x, k); return `<td class="${E.outOfRange(p, v) ? 'bad' : ''}">${esc(v)}</td>`; }).join('') + `<td style="text-align:left">${esc(d.note || '')}</td></tr>`; }).join('') + '</tbody></table>';
+}
+
+function recRow(r) {
+  const f = formBy(r.formKey); if (!f) return '';
+  let sub, extra = '';
+  if (r.kind === 'logsheet') sub = t('{a}/{b} jam terisi', { a: filledSlots(f, r).length, b: f.logsheet.times.length });
+  else { const iv = E.intervalOf(f, r); sub = t('{i} · progres {p}%', { i: E.ivParts(iv.interval).en, p: Math.round(E.progress(f, r)) }); const n = (r.checks || []).filter(c => c && c.s === 'nok').length; if (n) extra = `<span class="badge b">${t('{n} tidak OK', { n })}</span>`; }
+  return `<div class="rec ${r.status === 'draft' ? 'isdraft' : ''}"><span class="k ${r.kind === 'tasklist' ? 't' : ''}">${r.kind === 'logsheet' ? 'LOG' : 'TASK'}</span><div><b>${esc(f.subject)}</b> <small>· ${esc(f.code)} · ${esc(f.cat)}${r.equipId ? ' · ' + esc(r.equipId) : ''}</small><br><small>${canEdit() ? '' : esc(r.rigName || r.acct || '') + ' · '}${esc(E.dmy(r.date))} · ${esc(sub)} · ${esc(r.personnel || t('tanpa nama'))}</small> ${r.status === 'draft' ? `<span class="badge w">${t('Draft')}</span>` : ''} ${extra}</div><div class="btns"><button class="btn s" data-open="${esc(r.id)}">${t('Lihat')}</button>${canEdit() ? `<button class="btn s" data-edit="${esc(r.id)}">${r.status === 'draft' ? t('Lanjutkan isi') : t('Edit')}</button>` : ''}</div></div>`;
+}
+function vHome() {
+  const start = k => {
+    const fs = forms().filter(f => hasKind(f, k)); const subs = subjects(k); const recs = recList().filter(r => r.kind === k);
+    const last = recs[0]; const lf = last && formBy(last.formKey);
+    return `<div class="start ${k}"><button class="choice" data-kind="${k}">${k === 'logsheet' ? IC.log : IC.task}<span><h3>${k === 'logsheet' ? t('Isi Logsheet') : t('Isi Tasklist')}</h3><p>${k === 'logsheet' ? t('Pencatatan parameter operasi per jam — tekanan, temperatur, arus, tegangan, kondisi.') : t('Checklist perawatan per interval — harian, mingguan, per jam operasi.')}</p></span><span class="go">${t('Mulai')}<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+</div>`;
+  };
+  const steps = [['Pilih jenis form', 'Tekan Mulai pada Isi Logsheet atau Isi Tasklist.'], ['Pilih equipment', 'Cari dengan mengetik nama atau nomor form, lalu pilih kartu equipment.'], ['Pilih form & interval', 'Pilih form yang sesuai; untuk tasklist pilih juga intervalnya (harian, mingguan, dst.).'], ['Isi data', 'Logsheet: isi parameter per jam. Tasklist: tandai tiap item OK / Tidak OK / N/A, lalu isi catatan, nama personel dan tanda tangan.'], ['Simpan & export', 'Tekan Simpan. Dokumen masuk ke Riwayat, dari sana export Excel/PDF format SMP atau Excel format DMS.']];
+  const tut = `<div class="tut"><h3>${t('Alur pengisian')}</h3><ol>${steps.map(([h, d]) => `<li><b>${t(h)}</b><span>${t(d)}</span></li>`).join('')}</ol></div>`;
+  const sec = S.sec === 'akun' ? vAkun() : S.sec === 'riwayat' ? vRiwayat() : S.sec === 'pustaka' ? vPustaka() : `<div class="starts">${start('logsheet')}${start('tasklist')}</div>${tut}`;
+  return `<section id="sec-${S.sec}" class="hs">${sec}</section>`;
+}
+function vRiwayat() {
+  const all = recList(); const fl = S.f;
+  const subs = [...new Set(all.map(r => formBy(r.formKey).subject))].sort();
+  const list = all.filter(r => { const f = formBy(r.formKey); if (fl.kind && r.kind !== fl.kind) return false; if (fl.status && (r.status === 'draft' ? 'draft' : 'final') !== fl.status) return false; if (fl.acct && r.acct !== fl.acct) return false; if (fl.subj && f.subject !== fl.subj) return false; if (fl.from && r.date < fl.from) return false; if (fl.to && r.date > fl.to) return false; if (fl.q && !(f.subject + ' ' + f.title + ' ' + f.code + ' ' + (r.personnel || '') + ' ' + (r.location || '') + ' ' + (r.equipId || '')).toLowerCase().includes(fl.q.toLowerCase())) return false; return true; });
+  const week = new Date(); week.setDate(week.getDate() - 6); const wk = week.getFullYear() + '-' + pad(week.getMonth() + 1) + '-' + pad(week.getDate());
+  const finds = []; list.forEach(r => { if (r.kind !== 'tasklist') return; const f = formBy(r.formKey); const iv = E.intervalOf(f, r); (r.checks || []).forEach((c, k) => { if (c && c.s === 'nok' && iv.tasks[k]) finds.push({ r, f, t: pick(iv.tasks[k].en, iv.tasks[k].id), n: c.n }); }); });
+  let h = `<div class="stats"><div class="stat"><b>${list.length}</b><span>${t('entri sesuai filter')}</span></div><div class="stat"><b>${list.filter(r => r.date === today()).length}</b><span>${t('entri hari ini')}</span></div><div class="stat"><b>${list.filter(r => r.date >= wk).length}</b><span>${t('7 hari terakhir')}</span></div><div class="stat"><b>${list.filter(r => r.status === "draft").length}</b><span>${t("draft belum selesai")}</span></div><div class="stat w"><b>${finds.length}</b><span>${t('temuan tidak OK')}</span></div></div>`;
+  h += `<div class="filters"><select class="inp" data-fl="kind"><option value="">${t('Semua jenis')}</option><option value="logsheet" ${fl.kind === 'logsheet' ? 'selected' : ''}>Logsheet</option><option value="tasklist" ${fl.kind === 'tasklist' ? 'selected' : ''}>Tasklist</option></select>
+  ${canEdit() ? '' : `<select class="inp" data-fl="acct"><option value="">${t('Semua rig')}</option>${[...new Map(all.map(r => [r.acct, r.rigName || r.acct])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map(([k, v]) => `<option value="${esc(k)}" ${fl.acct === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`}<select class="inp" data-fl="status"><option value="">${t('Semua status')}</option><option value="draft" ${fl.status === 'draft' ? 'selected' : ''}>Draft</option><option value="final" ${fl.status === 'final' ? 'selected' : ''}>Final</option></select>
+  <select class="inp" data-fl="subj"><option value="">${t('Semua equipment')}</option>${subs.map(e => `<option value="${esc(e)}" ${fl.subj === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+  <input class="inp" type="date" data-fl="from" value="${esc(fl.from)}" aria-label="${t('Dari tanggal')}"><input class="inp" type="date" data-fl="to" value="${esc(fl.to)}" aria-label="${t('Sampai tanggal')}"><input class="inp" data-fl="q" placeholder="${t('Cari personel, lokasi…')}" value="${esc(fl.q)}"></div>`;
+  if (finds.length) h += '<h3 class="sec">' + t('Temuan tidak OK terbaru') + '</h3><div class="card" style="display:grid;gap:8px">' + finds.slice(0, 6).map(x => `<div><span class="badge b">${esc(E.dmy(x.r.date))}</span> <b>${esc(x.f.subject)}</b> — ${esc(x.t)}${x.n ? ' · <i>' + esc(x.n) + '</i>' : ''}</div>`).join('') + '</div>';
+  h += '<h3 class="sec">' + t('Semua entri') + '</h3>' + (list.length ? '<div class="recs">' + list.slice(0, S.recN).map(recRow).join('') + '</div>' + (list.length > S.recN ? `<div class="more"><button class="btn" data-more="rec">${t('Tampilkan lebih banyak ({n} lagi)', { n: list.length - S.recN })}</button></div>` : '') : '<div class="empty">' + (canEdit() ? t('Belum ada entri. Mulai dari bagian <b>Isi form</b> di atas.') : t('Belum ada entri dari rig.')) + '</div>');
+  return h;
+}
+function sheetHTML(f, recLog, recTask) {
+  const base = recLog || recTask;
+  let h = `<div class="sheet"><div class="hd"><h3>${S.logo ? `<img class="slogo" src="data:image/png;base64,${S.logo}" alt="Pertamina Drilling">` : ''}<span>${esc(ttl(f, recLog && !recTask ? 'logsheet' : recTask && !recLog ? 'tasklist' : ''))}</span></h3><dl><dt>Document No.</dt><dd>${esc(f.formNo)}</dd><dt>Validation Date</dt><dd>${esc(f.valDate || '')}</dd><dt>Revision No</dt><dd>${esc(f.rev || '')}</dd></dl></div>
+  <div class="inf"><div>Rig</div><div>${esc(base.rig || '')}</div><div>Equipment Desc</div><div>${esc(f.desc || f.subject)}</div><div>Location</div><div>${esc(base.location || '')}</div><div>Manufacture</div><div>${esc(f.manuf || '')}</div><div>Date</div><div>${esc(E.dmy(base.date))}</div><div>Model</div><div>${esc(f.model || '')}</div><div>Equipment ID</div><div>${esc(base.equipId || '')}</div><div>Personel / SHM</div><div>${esc((base.personnel || '-') + ' / ' + (base.shm || '-'))}</div></div>`;
+  if (recTask) {
+    const iv = E.intervalOf(f, recTask);
+    if (f.safety && f.safety.length) h += '<div class="safe"><b><u>Safety Notes</u></b>' + f.safety.map(([a, b]) => `<div>• ${esc(a)}<i>${esc(b)}</i></div>`).join('') + '</div>';
+    h += `<table><tr><th colspan="4" style="text-align:left">${esc(iv.interval)} — Job Plans Check List</th></tr><tr><th></th><th>Task / Pekerjaan</th><th>Status</th><th>Keterangan</th></tr>` +
+      iv.tasks.map((tk, k) => { const c = (recTask.checks || [])[k] || {}; return `<tr><td>${c.s === 'ok' ? '☑' : c.s === 'nok' ? '☒' : c.s === 'na' ? '–' : '☐'}</td><td class="l">${esc(tk.en)}${tk.id ? `<br><i style="color:#555">${esc(tk.id)}</i>` : ''}</td><td class="${c.s === 'nok' ? 'bad' : ''}">${esc(E.CHK[c.s] || '')}</td><td class="l">${esc(c.n || '')}</td></tr>`; }).join('') +
+      `<tr><td colspan="4" class="l"><b>Progress: ${E.progress(f, recTask)}%</b></td></tr><tr><td colspan="2" class="l">Date: ${esc(E.dmy(recTask.date))}<br>Personel On Duty: ${esc(recTask.personnel || '')}</td><td colspan="2" class="l">Sign: ${esc(recTask.sign || '')}</td></tr><tr><td colspan="4" class="l">Notes: ${esc(recTask.catatan || '')}</td></tr></table>`;
+  }
+  if (recLog) {
+    const lg = f.logsheet; const rv = (x, k) => (((recLog.readings || {})[x] || {}).v || {})[k] ?? '';
+    if (lg.orient === 'row') h += '<div class="scroll"><table><tr><th>Description</th><th>Unit</th><th>Design Value</th>' + lg.times.map(x => `<th>${esc(x)}</th>`).join('') + '</tr>' + lg.params.map((p, k) => `<tr><td class="l">${esc(p.en)}${p.id ? `<br><i style="color:#555">${esc(p.id)}</i>` : ''}</td><td>${esc(p.opts ? p.opts.join(' / ') : (p.unit || ''))}</td><td>${esc(p.design || '')}</td>` + lg.times.map(x => `<td>${esc(rv(x, k))}</td>`).join('') + '</tr>').join('') + '</table></div>';
+    else h += '<div class="scroll"><table><tr><th rowspan="2">TIME</th><th rowspan="2">STATUS</th>' + lg.params.map(p => `<th>${esc(p.en)}</th>`).join('') + '<th rowspan="2">CATATAN</th></tr><tr>' + lg.params.map(p => `<th>${esc(p.unit || '')}</th>`).join('') + '</tr>' +
+      lg.times.map(x => { const d = (recLog.readings || {})[x] || {}; return `<tr><td>${esc(x)}</td><td>${esc(d.st || '')}</td>` + lg.params.map((p, k) => { const v = rv(x, k); return `<td class="${E.outOfRange(p, v) ? 'bad' : ''}">${esc(v)}</td>`; }).join('') + `<td class="l">${esc(d.note || '')}</td></tr>`; }).join('') + '</table></div>';
+    const lb = E.signLabels(f); h += '<table><tr>' + lb.map(l => `<th>${esc(l)}</th>`).join('') + '</tr><tr>' + lb.map((l, k) => `<td class="l" style="height:34px">Name: ${esc((recLog.signs || {})[k] || '')}</td>`).join('') + '</tr></table>';
+  }
+  return h + '</div>';
+}
+function openDetail(id) {
+  const r = S.recs[id]; const f = r && formBy(r.formKey); if (!f) return;
+  const sib = sibling(r); const recLog = r.kind === 'logsheet' ? r : (sib && sib.kind === 'logsheet' ? sib : null); const recTask = r.kind === 'tasklist' ? r : (sib && sib.kind === 'tasklist' ? sib : null);
+  let h = `<div class="ov" data-close><div class="drawer"><div class="btns" style="justify-content:space-between"><h2 style="font-size:24px">${esc(f.subject)} · ${esc(E.dmy(r.date))}</h2><button class="btn" data-close>${t('Tutup')}</button></div><div class="btns" style="margin-top:12px">${exportBtns(id)}${canEdit() ? `<button class="btn s" data-edit="${esc(id)}">${t('Edit')}</button><button class="btn s" data-del="${esc(id)}" style="color:var(--bad)">${t('Hapus')}</button>` : ''}</div>`;
+  const numeric = r.kind === 'logsheet' ? f.logsheet.params.map((p, k) => [p, k]).filter(([p]) => !p.opts) : [];
+  if (numeric.length) h += `<h3 class="sec">${t('Tren parameter')}</h3><select class="inp" id="trp" style="max-width:420px">${numeric.map(([p, k]) => `<option value="${k}">${esc(p.cat ? p.cat + ' · ' : '')}${esc(pick(p.en, p.id))}</option>`).join('')}</select><div class="fig card" style="margin-top:8px;padding:0"><svg id="trsvg"></svg></div>`;
+  h += '<h3 class="sec">' + t('Tampilan form SMP') + '</h3>' + sheetHTML(f, recLog, recTask) + '</div></div>';
+  $('#ov').innerHTML = h; S.detail = id;
+  if (numeric.length) { const fk = numeric.find(([p, k]) => f.logsheet.times.some(x => (((r.readings || {})[x] || {}).v || {})[k])); if (fk) $('#trp').value = fk[1]; drawTrend(); $('#trp').onchange = drawTrend; }
+}
+function drawTrend() {
+  const r = S.recs[S.detail]; const f = formBy(r.formKey); const k = +$('#trp').value; const s = $('#trsvg'); if (!s) return; const lg = f.logsheet;
+  const W = s.clientWidth || 600, H = s.clientHeight || 220, L = 44, B = 26, T = 14, R = 14;
+  const pts = lg.times.map((x, i) => ({ i, x, v: parseFloat(String((((r.readings || {})[x] || {}).v || {})[k] ?? '').replace(',', '.')) }));
+  const ok = pts.filter(p => !isNaN(p.v));
+  if (!ok.length) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">${esc(t('Belum ada nilai untuk parameter ini'))}</text>`; return; }
+  let lo = Math.min(...ok.map(p => p.v)), hi = Math.max(...ok.map(p => p.v)); if (lo === hi) { lo -= 1; hi += 1; }
+  const xx = i => L + (W - L - R) * i / Math.max(1, lg.times.length - 1), yy = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  let g = ''; for (let j = 0; j <= 3; j++) { const v = lo + (hi - lo) * j / 3; g += `<line x1="${L}" x2="${W - R}" y1="${yy(v)}" y2="${yy(v)}" stroke="currentColor" opacity=".12"/><text x="${L - 6}" y="${yy(v) + 4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${+v.toFixed(1)}</text>`; }
+  const step = W < 520 ? 3 : 1; lg.times.forEach((x, i) => { if (i % step === 0) g += `<text x="${xx(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${esc(x)}</text>`; });
+  g += `<polyline fill="none" stroke="#0b6fa0" stroke-width="2.5" points="${ok.map(p => xx(p.i) + ',' + yy(p.v)).join(' ')}"/>` + ok.map(p => `<circle cx="${xx(p.i)}" cy="${yy(p.v)}" r="4" style="fill:var(--ink)"><title>${esc(p.x)}: ${p.v}</title></circle>`).join('');
+  s.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ink'); s.innerHTML = g;
+}
+/* search text per form: number, title, equipment, category, intervals, every task and parameter (EN + ID) */
+function ftext(f) {
+  if (!f._q) f._q = [f.code, f.code.slice(2), f.title, f.subject, f.cat, f.formNo, ...(f.tasklist || []).flatMap(iv => [iv.interval, ...iv.tasks.flatMap(x => [x.en, x.id, x.cat || ''])]), ...(f.logsheet ? f.logsheet.params.flatMap(p => [p.cat, p.en, p.id, p.unit, (p.opts || []).join(' ')]) : [])].join(' \n ').toLowerCase().replace(/[ \t]+/g, ' ');
+  return f._q;
+}
+function hitSnippet(f, words) {
+  const head = (f.code + ' ' + f.title + ' ' + f.subject).toLowerCase();
+  if (words.every(w => head.includes(w))) return '';
+  const lines = ftext(f).split(' \n ');
+  const ln = lines.find(l => words.some(w => l.includes(w))) || '';
+  const w = words.find(x => ln.includes(x)) || ''; const at = ln.indexOf(w);
+  const a = Math.max(0, at - 40), b = Math.min(ln.length, at + w.length + 60);
+  return (a > 0 ? '…' : '') + ln.slice(a, b) + (b < ln.length ? '…' : '');
+}
+function plistHTML() {
+  const words = S.pq.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const list = forms().filter(f => (!S.pcat || f.cat === S.pcat) && (!words.length || words.every(w => ftext(f).includes(w))));
+  if (words.length) { const hm = f => words.every(w => (f.code + ' ' + f.title + ' ' + f.subject).toLowerCase().includes(w)) ? 0 : 1; list.sort((a, b) => hm(a) - hm(b)); }
+  const row = f => { const sn = words.length ? hitSnippet(f, words) : ''; const SN = sn ? `<div class="snip">${esc(sn)}</div>` : ''; return `<div class="rec"><span class="k">${esc(f.code)}</span><div><b>${esc(f.title)}</b><br><small>${esc(f.cat)} · ${esc(f.formNo)}</small> ${f.tasklist ? `<span class="badge">Tasklist · ${t('{n} interval', { n: f.tasklist.length })}</span>` : ''} ${f.logsheet ? `<span class="badge">Logsheet · ${t('{n} parameter', { n: f.logsheet.params.length })}</span>` : ''}${SN}</div><div class="btns"><button class="btn s" data-pv="${esc(f.code)}">${t('Lihat isi')}</button></div></div>`; };
+  return (words.length ? `<p class="mut" style="margin:0 0 8px;font-size:14px">${t('{n} form cocok', { n: list.length })}</p>` : '') + (list.length ? '<div class="recs">' + list.slice(0, S.libN).map(row).join('') + '</div>' + (list.length > S.libN ? `<div class="more"><button class="btn" data-more="lib">${t('Tampilkan lebih banyak ({n} lagi)', { n: list.length - S.libN })}</button></div>` : '') : `<div class="empty">${t('Tidak ada form yang cocok.')}</div>`);
+}
+function vPustaka() {
+  return chips(cats(), S.pcat, 'pcat', true) + `<div class="btns" style="margin-bottom:10px"><input class="inp" id="pq" placeholder="${t('Cari nomor, nama form, atau isi tugas/parameter…')}" style="max-width:440px" value="${esc(S.pq)}"></div><div id="plist">${plistHTML()}</div>`;
+}
+function openPreview(code) {
+  const f = formBy(code); if (!f) return;
+  let h = `<div class="ov" data-close><div class="drawer pv"><div class="btns" style="justify-content:space-between"><h2 style="font-size:22px">${esc(f.code)} · ${esc(f.title)}</h2><button class="btn" data-close>${t('Tutup')}</button></div><p class="mut">${esc(f.formNo)} · Validation ${esc(f.valDate || '-')} · Rev ${esc(f.rev || '-')}</p>`;
+  (f.tasklist || []).forEach(iv => { h += `<h3 class="sec">${esc(iv.interval)}</h3><ol>` + iv.tasks.map(tk => `<li>${esc(tk.en)}${tk.id ? `<div class="id">${esc(tk.id)}</div>` : ''}</li>`).join('') + '</ol>'; });
+  if (f.logsheet) h += `<h3 class="sec">Logsheet · ${esc(f.logsheet.times.join(', '))}</h3><div class="scroll"><table class="t"><thead><tr><th>Kategori</th><th>Parameter</th><th>Unit</th><th>Design</th></tr></thead><tbody>` + f.logsheet.params.map(p => `<tr><td>${esc(p.cat || '')}</td><td style="text-align:left;white-space:normal">${esc(p.en)}${p.id ? `<br><i class="mut">${esc(p.id)}</i>` : ''}</td><td>${esc(p.opts ? p.opts.join(' / ') : p.unit || '')}</td><td>${esc(p.design || '')}</td></tr>`).join('') + '</tbody></table></div>';
+  $('#ov').innerHTML = h + '</div></div>';
+}
+
+/* ---------- fill flow ---------- */
+function openForm(code, kind, iid, date, existingId) {
+  const f = formBy(code); S.kind = kind; S.subj = modelOf(f).key; S.code = code; S.iid = kind === 'tasklist' ? iid : null; S.step = 4; S.view = 'flow';
+  loadRec(date || today(), existingId); if (location.hash !== '#' + kind) history.replaceState(null, '', '#' + kind); render(); window.scrollTo(0, 0);
+}
+function loadRec(date, existingId) {
+  const f = formBy(S.code); const id = existingId || recId(f, S.kind, S.iid, date);
+  const base = S.recs[id] ? JSON.parse(JSON.stringify(S.recs[id])) : { id, kind: S.kind, formKey: f.code, iid: S.iid, date, rig: prefs.rig || S.user.rig || '', location: prefs.location || '', equipId: (prefs.eq || {})[f.code] || '', personnel: prefs.personnel || '', shm: '', movable: '', readings: {}, checks: [], signs: {} };
+  const dr = ls.get(dk(id), null); S.restored = false;
+  if (dr && (!S.recs[id] || (dr.updatedAt || 0) > (S.recs[id].updatedAt || 0))) { S.rec = dr; S.restored = true; } else S.rec = base;
+  S.iid = S.rec.iid; S.dirty = false;
+  if (S.kind === 'logsheet') { const tm = f.logsheet.times; const hr = new Date().getHours(); const c = tm.filter(x => parseInt(x) <= hr); S.slot = S.slot && tm.includes(S.slot) ? S.slot : (c[c.length - 1] || tm[0]); }
+}
+function draft() { S.dirty = true; const b = $('#savedb'); if (b) { b.textContent = t('Belum disimpan'); b.className = 'badge w'; } ls.set(dk(S.rec.id), Object.assign({}, S.rec, { updatedAt: Date.now() })); }
+async function save(mode) {
+  const r = S.rec; const f = formBy(r.formKey);
+  ['rig', 'location', 'personnel'].forEach(k => prefs[k] = r[k]); prefs.eq = prefs.eq || {}; if (r.equipId) prefs.eq[f.code] = r.equipId; ls.set('lt_prefs_' + S.user.username, prefs);
+  if (!r.date) return toast(t('Isi tanggal terlebih dahulu.'));
+  if (mode === 'final' && !S.fin) {
+    const f2 = formBy(r.formKey); const left = r.kind === 'logsheet' ? f2.logsheet.times.length - filledSlots(f2, r).length : E.intervalOf(f2, r).tasks.length - (r.checks || []).filter(c => c && c.s).length;
+    if (left > 0) return confirmBox(t('Masih ada {n} bagian yang belum diisi. Simpan sebagai final?', { n: left }), () => { S.fin = true; save('final'); });
+  }
+  S.fin = false; r.status = mode === 'final' ? 'final' : 'draft';
+  try { await saveRec(r); } catch (e) { return; }
+  S.dirty = false; S.restored = false;
+  if (mode === 'final') toast(t('Tersimpan sebagai final.'));
+  else if (r.kind === 'logsheet') { toast(t('Draft tersimpan (jam {t}).', { t: S.slot })); if (mode === 'next') { const tm = f.logsheet.times; const i = tm.indexOf(S.slot); S.slot = tm[Math.min(i + 1, tm.length - 1)]; } }
+  else toast(t('Draft tersimpan · progres {p}%', { p: E.progress(f, r) }));
+  render();
+}
+
+/* ---------- events ---------- */
+function confirmBox(title, cb) {
+  const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<div class="card"><h3 style="font-size:20px">${esc(title)}</h3><div class="btns" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-n>${t('Batal')}</button><button class="btn o" data-y>${t('Ya, lanjut')}</button></div></div>`;
+  document.body.appendChild(d); d.querySelector('[data-n]').onclick = () => d.remove(); d.querySelector('[data-y]').onclick = () => { d.remove(); cb(); };
+}
+function go(fn) { if (S.view === 'flow' && S.step === 4 && S.dirty) confirmBox(t('Ada perubahan yang belum disimpan (draf tetap tersimpan di perangkat). Tinggalkan form?'), fn); else fn(); }
+function rd() { return S.rec.readings[S.slot] = S.rec.readings[S.slot] || { v: {} }; }
+document.addEventListener('click', e => {
+  if (e.target.closest('#userchip')) return openAccount();
+  const b = e.target.closest('button,[data-close],tr[data-slot],td[data-slot]'); if (!b) return; const d = b.dataset;
+  if (d.mclose !== undefined && (e.target === b || b.tagName === 'BUTTON')) { mclose(); return; }
+  if (d.eye !== undefined) { const i = b.parentNode.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? t('Lihat') : t('Sembunyikan'); return; }
+  if (d.forgot !== undefined) return openForgot();
+  if (d.pw !== undefined) return openPw(false);
+  if (d.logout !== undefined) { mclose(); return logout(); }
+  if (d.syncnow !== undefined) { mclose(); toast(t('Menyinkronkan…')); return scheduleSync(0); }
+  if (d.uadd !== undefined) return openUser();
+  if (d.uedit) return openUser(d.uedit);
+  if (d.urefresh !== undefined) { S.users = null; return render(); }
+  if (d.upw) { S.showPw[d.upw] = !S.showPw[d.upw]; return render(); }
+  if (d.uclear) return API.call('userClearReset', { token: S.token, username: d.uclear }).then(j => { S.users = j.users; render(); }).catch(er => toast(errMsg(er)));
+  if (d.udel) return confirmBox(t('Hapus akun "{u}"? Data rig-nya di Sheet tetap ada.', { u: d.udel }), () => API.call('userDelete', { token: S.token, username: d.udel }).then(j => { S.users = j.users; render(); toast(t('Akun dihapus.')); }).catch(er => toast(errMsg(er))));
+  if (d.genpw !== undefined) { b.parentNode.querySelector('input').value = genPw(); return; }
+  if (d.close !== undefined && (e.target === b || b.tagName === 'BUTTON')) { $('#ov').innerHTML = ''; S.detail = null; return; }
+  if (d.lang) { if (d.lang !== LANG) { LANG = d.lang; ls.set('lt_lang', LANG); applyLang(); render(); if (S.detail) openDetail(S.detail); } return; }
+  if (d.xclose !== undefined && (e.target === b || b.tagName === 'BUTTON')) { $('#xov').innerHTML = ''; S.px = null; return; }
+  if (d.xsave !== undefined) { const x = S.px; if (!x) return; if (!S.dl) return toast(t('Download tidak tersedia di tampilan ini. Buka artifact di claude.ai pada browser.')); return S.dl.save({ filename: x.name, data: new Blob([x.data]) }).then(() => { toast(t('File siap: {f}', { f: x.name })); $('#xov').innerHTML = ''; S.px = null; }).catch(e => { if (e && e.code === 'declined') toast(t('Download dibatalkan.')); else toast(t('Export gagal: {m}', { m: e.message || e.code || e })); }); }
+  if (d.x) return doExport(d.id, d.x, b);
+  if (d.step) return go(() => { S.step = +d.step; render(); });
+  if (d.back !== undefined) return go(() => { if (S.step <= 2) goHome('isi'); else { S.step--; render(); window.scrollTo(0, 0); } });
+  if (d.kind) { S.kind = d.kind; S.step = 2; S.subj = null; S.cat = ''; S.eqq = ''; S.view = 'flow'; location.hash = d.kind; render(); window.scrollTo(0, 0); return; }
+  if (d.home !== undefined) return go(() => goHome('isi'));
+  if (d.go) return go(() => goHome(d.go));
+  if (d.more) { if (d.more === 'rec') S.recN += 20; else S.libN += 24; return render(); }
+  if (d.cat !== undefined) { S.cat = d.cat; return render(); }
+  if (d.pcat !== undefined) { S.pcat = d.pcat; return render(); }
+  if (d.sj) { S.subj = d.sj; S.step = 3; return render(); }
+  if (d.form) { if (S.kind === 'tasklist' && !d.iv) return; S.slot = null; return openForm(d.form, S.kind, d.iv || null, today()); }
+  if (d.pv) return openPreview(d.pv);
+  if (d.open) return openDetail(d.open);
+  if (d.edit) { const r = S.recs[d.edit]; $('#ov').innerHTML = ''; S.detail = null; return go(() => { S.slot = null; location.hash = r.kind; openForm(r.formKey, r.kind, r.iid, r.date, r.id); }); }
+  if (d.del) return confirmBox(t('Hapus entri ini? Tindakan ini tidak bisa dibatalkan.'), async () => { try { await delRec(d.del); $('#ov').innerHTML = ''; S.detail = null; toast(t('Entri dihapus.')); render(); } catch (er) { toast(t('Gagal menghapus.')); } });
+  if (d.slot) { S.slot = d.slot; render(); return; }
+  if (d.save) return save(d.save);
+  if (d.allok !== undefined) { const iv = E.intervalOf(formBy(S.rec.formKey), S.rec); S.rec.checks = iv.tasks.map((x, k) => (S.rec.checks || [])[k]?.s ? S.rec.checks[k] : { s: 'ok', n: '' }); draft(); render(); return; }
+  if (d.s && b.closest('#stseg')) { const x = rd(); x.st = x.st === d.s ? '' : d.s; draft(); b.parentNode.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === b && x.st === d.s)); return; }
+  if (d.ov !== undefined && b.parentNode.dataset.po !== undefined) { const k = b.parentNode.dataset.po; const x = rd(); x.v = x.v || {}; x.v[k] = x.v[k] === d.ov ? '' : d.ov; draft(); b.parentNode.querySelectorAll('button').forEach(y => y.classList.toggle('on', y.dataset.ov === x.v[k])); return; }
+  if (d.c) { const k = +b.parentNode.dataset.t; S.rec.checks = S.rec.checks || []; const c = S.rec.checks[k] = S.rec.checks[k] || { s: '', n: '' }; c.s = c.s === d.c ? '' : d.c; draft(); render(); return; }
+});
+document.addEventListener('input', e => {
+  const el = e.target, d = el.dataset;
+  if (el.id === 'eqq') { S.eqq = el.value; const subs = subjects(S.kind); document.querySelectorAll('#eqgrid .eq').forEach(x => { const s = subs.find(y => y.key === x.dataset.sj); const m = s ? eqRank(s, S.eqq) : -1; x.hidden = m < 0 || (S.cat && s && !s.cats.has(S.cat)); }); return; }
+  if (el.id === 'pq') { S.pq = el.value; S.libN = 12; $('#plist').innerHTML = plistHTML(); return; }
+  if (d.fl) { S.f[d.fl] = el.value; if (d.fl !== 'q') render(); else { clearTimeout(S.qt); S.qt = setTimeout(() => { render(); const i = document.querySelector('[data-fl=q]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); } return; }
+  if (!S.rec) return;
+  if (d.h) { if (d.h === 'date') return; S.rec[d.h] = el.value; draft(); return; }
+  if (d.p !== undefined) { const x = rd(); x.v = x.v || {}; x.v[d.p] = el.value.trim(); el.closest('.pin').classList.toggle('bad', E.outOfRange(formBy(S.rec.formKey).logsheet.params[d.p], el.value)); draft(); return; }
+  if (d.note !== undefined) { rd().note = el.value; draft(); return; }
+  if (d.sign !== undefined) { S.rec.signs = S.rec.signs || {}; S.rec.signs[d.sign] = el.value; draft(); return; }
+  if (d.tn !== undefined) { const c = S.rec.checks[d.tn] = S.rec.checks[d.tn] || { s: '', n: '' }; c.n = el.value; draft(); return; }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.h === 'date' && S.rec) { const nd = el.value; if (!nd) return; go(() => { loadRec(nd); render(); }); }
+});
+function goHome(sec) { S.view = 'home'; S.sec = sec; S.step = 1; S.rec = null; if (location.hash !== '#' + sec) history.replaceState(null, '', '#' + sec); $('#ov').innerHTML = ''; S.detail = null; render(); window.scrollTo(0, 0); }
+function route() {
+  if (!S.user) return render();
+  const v = (location.hash || '#' + homeSec()).slice(1); $('#ov').innerHTML = ''; S.detail = null;
+  if ((v === 'logsheet' || v === 'tasklist') && !canEdit()) return goHome(homeSec());
+  if (v === 'logsheet' || v === 'tasklist') { if (S.view !== 'flow' || S.kind !== v) { S.kind = v; S.step = 2; S.subj = null; S.cat = ''; S.eqq = ''; } S.view = 'flow'; render(); return; }
+  goHome(SECS[S.user.role].includes(v) ? v : homeSec());
+}
+window.addEventListener('hashchange', route);
+const ro = new ResizeObserver(() => { if (S.detail && $('#trsvg')) drawTrend(); }); ro.observe(document.body);
+
+(async () => {
+  applyLang();
+  try {
+    const [lib, logo] = await Promise.all([fetch('library.json').then(r => r.json()), fetch('logo.txt').then(r => r.text()).catch(() => '')]);
+    lib.byCode = {}; lib.forms.forEach(f => lib.byCode[f.code] = f);
+    S.lib = lib; S.logo = logo.trim();
+  } catch (e) { $('#app').innerHTML = '<div class="empty">' + t('Pustaka form gagal dimuat. Muat ulang halaman.') + '</div>'; return; }
+  const sess = ls.get(SESS_KEY, null);
+  if (sess && sess.user) await startSession(sess); else { render(); setSync('Belum masuk'); }
+  window.addEventListener('online', () => scheduleSync(300)); window.addEventListener('offline', updSync);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleSync(300); }); setInterval(() => scheduleSync(0), 60000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+})();
+}
+</script>
+</body>
+</html>
