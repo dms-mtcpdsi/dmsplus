@@ -90,6 +90,9 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .btn.p{background:var(--sky);color:#fff;border-color:var(--sky)}
 .btn.o{background:var(--red);color:#fff;border-color:var(--red)}
 .btn.s{min-height:36px;padding:4px 10px;font-size:14px}
+.btns.sv .btn.s{flex:0 0 auto;min-height:34px;padding:3px 14px;font-size:13px}
+.seg.st button{min-height:34px;padding:3px 11px;font-size:13px;font-weight:500;border-radius:8px}
+div.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sec{margin:22px 0 10px;font-size:19px}
 .mut{color:var(--mut)}
@@ -261,7 +264,7 @@ const EN = {
 'Tanggal':'Date','Lokasi / sumur':'Location / well','Personel on duty':'Personnel on duty','Sign (nama penanda tangan)':'Sign (signatory name)',
 'Draf dipulihkan':'Draft restored','Tersimpan':'Saved','Belum disimpan':'Not saved',
 'Jam pencatatan':'Reading times','{a}/{b} terisi':'{a}/{b} filled','Jam {t}':'{t}','Equipment status':'Equipment status','Catatan jam {t}':'Note for {t}','Simpan jam {t}':'Save {t}','Simpan & lanjut jam berikutnya':'Save & go to next time',
-'Ringkasan hari ini':'Today\'s summary','Jam':'Time','Catatan':'Notes','Tanda tangan':'Signatures','Desain':'Design',
+'Ringkasan hari ini':'Today\'s summary','Jam':'Time','Catatan':'Notes','Nama Personil':'Personnel Names','Desain':'Design',
 'Tandai sisanya OK':'Mark the rest OK','Tidak OK':'Not OK','Keterangan / temuan':'Remarks / finding','Simpan tasklist':'Save tasklist',
 'Export entri ini':'Export this entry','Simpan dulu sebelum export agar data terbaru ikut.':'Save first so the export includes the latest data.',
 'Export SMP form harian menggabungkan checklist harian dan logsheet di tanggal yang sama.':'The SMP export of a daily form combines the daily checklist and the logsheet of the same date.',
@@ -287,6 +290,7 @@ function applyLang() {
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
   if (S.sync) $('#sync').textContent = t(S.sync[0], S.sync[1]);
 }
+const uL = u => u === 'h' ? (LANG === 'en' ? 'hour' : 'jam') : u;
 const pick = (en, id) => (LANG === 'id' && id) ? id : en;
 const other = (en, id) => (LANG === 'id' && id) ? en : id;
 
@@ -506,7 +510,7 @@ function vAkun() {
   return h;
 }
 const genPw = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let p = ''; for (let i = 0; i < 8; i++) p += c[Math.floor(Math.random() * c.length)]; return p; };
-const rigBox = v => `<div class="cbx"><input class="inp" name="rig" value="${esc(v)}" placeholder="${t('Cari nama rig…')}" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><button type="button" class="cbtn" data-cbt tabindex="-1" aria-label="${t('Buka daftar')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul class="clist" role="listbox" hidden></ul></div>`;
+const rigBox = (v, x) => `<div class="cbx"><input class="inp" name="rig" ${x || ''} value="${esc(v)}" placeholder="${t('Cari nama rig…')}" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><button type="button" class="cbtn" data-cbt tabindex="-1" aria-label="${t('Buka daftar')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul class="clist" role="listbox" hidden></ul></div>`;
 function cbFill(cb, all) {
   const inp = cb.querySelector('input'), ul = cb.querySelector('.clist'); const q = all ? '' : inp.value.trim().toLowerCase();
   const items = RIGS.filter(x => !q || x.toLowerCase().includes(q));
@@ -532,10 +536,10 @@ function showTempPw(username, pw) {
   <div class="temppw"><code id="tpw">${esc(pw)}</code><button class="btn s" data-copy="${esc(pw)}">${t('Salin')}</button></div>
   <div class="btns" style="margin-top:14px;justify-content:flex-end"><button class="btn p" data-mclose>${t('Tutup')}</button></div>`);
 }
-document.addEventListener('input', e => { const cb = e.target.closest && e.target.closest('.cbx'); if (cb && e.target.name === 'rig') cbFill(cb, false); });
+document.addEventListener('input', e => { const cb = e.target.closest && e.target.closest('.cbx'); if (cb && e.target.name === 'rig' && e.isTrusted) cbFill(cb, false); });
 document.addEventListener('focusin', e => { const cb = e.target.closest && e.target.closest('.cbx'); if (cb && e.target.name === 'rig') cbFill(cb, RIGS.includes(e.target.value)); });
 document.addEventListener('mousedown', e => {
-  const li = e.target.closest && e.target.closest('.clist li[data-v]'); if (li) { e.preventDefault(); const cb = li.closest('.cbx'); cb.querySelector('input').value = li.dataset.v; cbHide(cb); return; }
+  const li = e.target.closest && e.target.closest('.clist li[data-v]'); if (li) { e.preventDefault(); const cb = li.closest('.cbx'); const ip = cb.querySelector('input'); ip.value = li.dataset.v; ip.dispatchEvent(new Event('input', { bubbles: true })); cbHide(cb); return; }
   const bt = e.target.closest && e.target.closest('[data-cbt]'); if (bt) { e.preventDefault(); const cb = bt.closest('.cbx'), ul = cb.querySelector('.clist'); if (ul.hidden) { cb.querySelector('input').focus(); cbFill(cb, true); } else cbHide(cb); return; }
   document.querySelectorAll('.cbx .clist:not([hidden])').forEach(ul => { if (!ul.closest('.cbx').contains(e.target)) cbHide(ul.closest('.cbx')); });
 });
@@ -543,7 +547,7 @@ document.addEventListener('keydown', e => {
   const cb = e.target.closest && e.target.closest('.cbx'); if (!cb || e.target.name !== 'rig') return; const ul = cb.querySelector('.clist');
   if (e.key === 'Escape') { if (!ul.hidden) { e.stopPropagation(); cbHide(cb); } return; }
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (ul.hidden) cbFill(cb, true); const li = [...ul.querySelectorAll('li[data-v]')]; if (!li.length) return; let k = li.findIndex(x => x.classList.contains('hl')); li.forEach(x => x.classList.remove('hl')); k = e.key === 'ArrowDown' ? (k + 1) % li.length : (k - 1 + li.length) % li.length; li[k].classList.add('hl'); li[k].scrollIntoView({ block: 'nearest' }); return; }
-  if (e.key === 'Enter' && !ul.hidden) { const h = ul.querySelector('li.hl') || (ul.querySelectorAll('li[data-v]').length === 1 ? ul.querySelector('li[data-v]') : null); e.preventDefault(); if (h) { e.target.value = h.dataset.v; cbHide(cb); } }
+  if (e.key === 'Enter' && !ul.hidden) { const h = ul.querySelector('li.hl') || (ul.querySelectorAll('li[data-v]').length === 1 ? ul.querySelector('li[data-v]') : null); e.preventDefault(); if (h) { e.target.value = h.dataset.v; e.target.dispatchEvent(new Event('input', { bubbles: true })); cbHide(cb); } }
 });
 const fbox = (id, m) => { const e = $(id); if (e) { e.textContent = m; e.hidden = !m; } };
 document.addEventListener('submit', async e => {
@@ -695,8 +699,8 @@ function vIsi() {
 }
 function headFields(r) {
   const fld = (k, l, ty, extra) => `<label class="f">${esc(l)}<input class="inp" data-h="${k}" type="${ty || 'text'}" value="${esc(r[k] || '')}" ${extra || ''}></label>`;
-  let h = '<div class="fields">' + fld('date', t('Tanggal'), 'date') + fld('rig', 'Rig') + fld('location', t('Lokasi / sumur')) + fld('equipId', 'Equipment ID') + fld('personnel', t('Personel on duty')) + fld('shm', 'Service hours meter (SHM)', 'text', 'inputmode="decimal"');
-  if (r.kind === 'tasklist') h += fld('sign', t('Sign (nama penanda tangan)'));
+  let h = '<div class="fields">' + fld('date', t('Tanggal'), 'date') + `<div class="f"><span>Rig</span>${rigBox(r.rig || '', 'data-h="rig"')}</div>` + fld('location', t('Lokasi / sumur')) + fld('equipId', 'Equipment ID') + fld('personnel', t('Personel on duty')) + fld('shm', 'Service hours meter (SHM)', 'text', 'inputmode="decimal"');
+  if (r.kind === 'tasklist') h += fld('sign', t('Nama Personil'));
   return h + fld('movable', 'Movable No') + '</div>';
 }
 function vFill() {
@@ -707,20 +711,20 @@ function vFill() {
     const lg = f.logsheet; const filled = filledSlots(f, r); const ts = S.slot; const rd = (r.readings || {})[ts] || { v: {} };
     h += `<h3 class="sec">${t('Jam pencatatan')} <span class="mut" style="font-size:14px;font-weight:400">· ${t('{a}/{b} terisi', { a: filled.length, b: lg.times.length })}</span></h3><div class="slots">` + lg.times.map(x => `<button class="slot ${filled.includes(x) ? 'f' : ''} ${x === ts ? 'on' : ''}" data-slot="${esc(x)}">${esc(x)}</button>`).join('') + '</div>';
     h += `<div class="card"><h3 style="font-size:22px">${t('Jam {t}', { t: esc(ts) })}</h3>`;
-    if (lg.orient === 'col') h += `<p class="mut" style="margin:10px 0 6px;font-size:13px">${t('Equipment status')}</p><div class="seg" id="stseg">` + Object.entries(E.STATUS).map(([k, v]) => `<button data-s="${k}" class="${rd.st === k ? 'on' : ''}">${k} · ${v}</button>`).join('') + '</div>';
+    if (lg.orient === 'col') h += `<p class="mut" style="margin:10px 0 6px;font-size:13px">${t('Equipment status')}</p><div class="seg st" id="stseg">` + Object.entries(E.STATUS).map(([k, v]) => `<button data-s="${k}" class="${rd.st === k ? 'on' : ''}">${k} · ${v}</button>`).join('') + '</div>';
     h += '<div class="params" style="margin-top:12px">';
     let cat = null;
     lg.params.forEach((p, k) => {
       if (p.cat !== cat) { cat = p.cat; if (cat) h += `<div class="cat">${esc(cat)}</div>`; }
-      const v = (rd.v || {})[k] ?? ''; const hint = [p.unit, p.design ? t('Desain') + ': ' + p.design : ''].filter(Boolean).join(' · ');
+      const v = (rd.v || {})[k] ?? ''; const hint = [uL(p.unit), p.design ? t('Desain') + ': ' + p.design : ''].filter(Boolean).join(' · ');
       const lbl = `<span>${esc(pick(p.en, p.id))}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ''}`;
       if (p.opts) h += `<div class="pin">${lbl}<div class="seg opt" data-po="${k}">` + p.opts.map(o => `<button data-ov="${esc(o)}" class="${v === o ? 'on' : ''}">${esc(o)}</button>`).join('') + '</div></div>';
       else h += `<label class="pin ${E.outOfRange(p, v) ? 'bad' : ''}">${lbl}<span class="u"><input class="inp" data-p="${k}" inputmode="decimal" value="${esc(v)}"></span></label>`;
     });
     h += `</div><label class="f" style="margin-top:12px">${t('Catatan jam {t}', { t: esc(ts) })}<input class="inp" data-note value="${esc(rd.note || '')}"></label>
-      <div class="btns" style="margin-top:14px"><button class="btn" data-save="slot">${t('Simpan Draft')}</button><button class="btn" data-save="next">${t('Simpan Draft & lanjut jam berikutnya')}</button><button class="btn p" data-save="final">${t('Simpan Final')}</button></div></div>`;
+      <div class="btns sv" style="margin-top:14px"><button class="btn s" data-save="slot">${t('Simpan Draft')}</button><button class="btn s p" data-save="final">${t('Simpan Final')}</button></div></div>`;
     h += '<h3 class="sec">' + t('Ringkasan hari ini') + '</h3><div class="scroll card" style="padding:0">' + summaryTable(f, r, ts) + '</div>';
-    h += '<h3 class="sec">' + t('Tanda tangan') + '</h3><div class="card fields">' + E.signLabels(f).map((l, k) => `<label class="f">${esc(l)}<input class="inp" data-sign="${k}" value="${esc((r.signs || {})[k] || '')}"></label>`).join('') + '</div>';
+    h += '<h3 class="sec">' + t('Nama Personil') + '</h3><div class="card fields">' + E.signLabels(f).map((l, k) => `<label class="f">${esc(l)}<input class="inp" data-sign="${k}" value="${esc((r.signs || {})[k] || '')}"></label>`).join('') + '</div>';
   } else {
     const iv = E.intervalOf(f, r); const pr = E.progress(f, r); const ip = E.ivParts(iv.interval);
     h += `<div class="prog"><b style="font-family:Outfit">${esc(pick(ip.en, ip.id))}</b><div class="bar"><i style="width:${pr}%"></i></div><b id="prv">${pr}%</b></div>`;
@@ -732,7 +736,7 @@ function vFill() {
       return pre + `<div class="task"><div><p><b>${k + 1}.</b> ${esc(pick(tk.en, tk.id))}</p>${sub ? `<p class="id">${esc(sub)}</p>` : ''}</div><div class="seg" data-t="${k}">` + Object.entries(E.CHK).map(([key, l]) => `<button data-c="${key}" class="${c.s === key ? 'on' : ''}">${l === 'NOT OK' ? tr('Tidak OK') : l}</button>`).join('') + `</div>${c.s === 'nok' || c.n ? `<input class="inp note" data-tn="${k}" placeholder="${tr('Keterangan / temuan')}" value="${esc(c.n || '')}">` : ''}</div>`;
     }).join('') + '</div>';
     h += `<label class="f" style="margin-top:14px">${t('Catatan')}<textarea class="inp" data-h="catatan">${esc(r.catatan || '')}</textarea></label>`;
-    h += `<div class="btns" style="margin-top:14px"><button class="btn" data-save="draft">${t('Simpan Draft')}</button><button class="btn p" data-save="final">${t('Simpan Final')}</button></div>`;
+    h += `<div class="btns sv" style="margin-top:14px"><button class="btn s" data-save="draft">${t('Simpan Draft')}</button><button class="btn s p" data-save="final">${t('Simpan Final')}</button></div>`;
   }
   h += `<h3 class="sec">${t('Export entri ini')}</h3><div class="btns">${exportBtns(r.id)}<span class="mut" style="font-size:13px">${t('Simpan dulu sebelum export agar data terbaru ikut.')}</span></div>`;
   return h;
@@ -742,7 +746,7 @@ function summaryTable(f, r, ts) {
   const lg = f.logsheet; const rv = (x, k) => (((r.readings || {})[x] || {}).v || {})[k] ?? '';
   if (lg.orient === 'row') return '<table class="t"><thead><tr><th style="text-align:left">Item</th>' + lg.times.map(x => `<th>${esc(x)}</th>`).join('') + '</tr></thead><tbody>' +
     lg.params.map((p, k) => `<tr><td style="text-align:left;white-space:normal;min-width:220px">${esc(pick(p.en, p.id))}</td>` + lg.times.map(x => `<td class="${x === ts ? 'on' : ''}" data-slot="${esc(x)}">${esc(rv(x, k))}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
-  return '<table class="t"><thead><tr><th>' + t('Jam') + '</th><th>Status</th>' + lg.params.map(p => `<th title="${esc(p.en)}">${esc(cut(p.en, 14))}<br><span class="mut">${esc(p.unit || '')}</span></th>`).join('') + '<th>' + t('Catatan') + '</th></tr></thead><tbody>' +
+  return '<table class="t"><thead><tr><th>' + t('Jam') + '</th><th>Status</th>' + lg.params.map(p => `<th title="${esc(p.en)}">${esc(cut(p.en, 14))}<br><span class="mut">${esc(uL(p.unit) || '')}</span></th>`).join('') + '<th>' + t('Catatan') + '</th></tr></thead><tbody>' +
     lg.times.map(x => { const d = (r.readings || {})[x] || {}; return `<tr data-slot="${esc(x)}" class="${x === ts ? 'on' : ''}" style="cursor:pointer"><td><b>${esc(x)}</b></td><td>${esc(d.st || '')}</td>` + lg.params.map((p, k) => { const v = rv(x, k); return `<td class="${E.outOfRange(p, v) ? 'bad' : ''}">${esc(v)}</td>`; }).join('') + `<td style="text-align:left">${esc(d.note || '')}</td></tr>`; }).join('') + '</tbody></table>';
 }
 
