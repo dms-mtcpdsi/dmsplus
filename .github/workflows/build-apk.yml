@@ -5,7 +5,7 @@ name: Build APK Android
 on:
   workflow_dispatch:
   push:
-    tags: ['apk-build-*']
+    branches: [apk-build]
 
 permissions:
   contents: write
