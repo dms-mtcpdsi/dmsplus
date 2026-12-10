@@ -232,7 +232,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
-const fileSave = async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); };
+const fileSave = async ({ filename, data }) => {
+  const C = window.Capacitor, P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins; /* di dalam aplikasi Android (APK): simpan lalu buka menu bagikan */
+  if (P && P.Filesystem && P.Share) {
+    const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(data); });
+    const w = await P.Filesystem.writeFile({ path: filename, data: b64, directory: 'CACHE' });
+    try { await P.Share.share({ title: filename, dialogTitle: filename, url: w.uri }); } catch (e) { if (/cancel/i.test(String((e && e.message) || e))) { const x = new Error('declined'); x.code = 'declined'; throw x; } throw e; }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); };
 const S = { lib: null, logo: '', recs: {}, user: null, token: null, users: null, showPw: {}, dl: { save: fileSave }, sync: ['Menghubungkan…'],
   view: 'home', sec: 'isi', recN: 8, libN: 12, step: 1, kind: null, subj: null, code: null, iid: null, rec: null, slot: null, dirty: false, cat: '', eqq: '', pcat: '', pq: '', f: { kind: '', subj: '', from: '', to: '', q: '', acct: '', status: '' } };
 let prefs = {};

@@ -1,0 +1,12 @@
+{
+  "appId": "id.pdsi.dmsplus",
+  "appName": "DMS+",
+  "webDir": "www",
+  "server": {
+    "url": "https://dms-mtcpdsi.github.io/dmsplus/",
+    "androidScheme": "https",
+    "errorPath": "error.html",
+    "allowNavigation": ["dms-mtcpdsi.github.io", "script.google.com", "script.googleusercontent.com"]
+  },
+  "android": { "allowMixedContent": false }
+}

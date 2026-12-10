@@ -1,5 +1,5 @@
 /* DMS+ service worker: app shell works offline. Bump VERSION on every release so devices refresh. */
-const VERSION = 'dmsplus-v6';
+const VERSION = 'dmsplus-v7';
 const SHELL = ['./', 'index.html', 'config.js', 'api.js', 'exports.js', 'library.json', 'logo.txt', 'manifest.webmanifest', 'fonts/fonts.css',
   'fonts/outfit-latin-500-normal.woff2', 'fonts/outfit-latin-600-normal.woff2', 'fonts/outfit-latin-700-normal.woff2', 'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-500-normal.woff2', 'fonts/inter-latin-600-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'lib/exceljs.min.js', 'lib/jszip.min.js', 'lib/jspdf.umd.min.js', 'lib/jspdf.plugin.autotable.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js'];
