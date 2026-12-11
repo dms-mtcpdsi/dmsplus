@@ -16,6 +16,18 @@
     const done = iv.tasks.filter((t, i) => { const c = (rec.checks || [])[i]; return c && c.s; }).length;
     return Math.round(1000 * done / iv.tasks.length) / 10;
   }
+  /* SHM: ambil nilai terakhir yang diinput (per jam), abaikan 0 / kosong */
+  function shmIdx(lg) { const ps = lg.params || []; let k = ps.findIndex(p => /service hours?\s*meter/i.test(p.en || '')); if (k < 0) k = ps.findIndex(p => /engine hour/i.test(p.en || '')); if (k < 0) k = ps.findIndex(p => p.unit === 'h' && /hour/i.test(p.en || '')); return k; }
+  function lastShm(form, rec) {
+    const lg = form && form.logsheet; if (!lg) return rec.shm || '';
+    const k = shmIdx(lg);
+    if (k >= 0) for (let i = lg.times.length - 1; i >= 0; i--) {
+      const v = (((rec.readings || {})[lg.times[i]] || {}).v || {})[k];
+      const n = parseFloat(String(v == null ? '' : v).replace(',', '.'));
+      if (v !== '' && v != null && isFinite(n) && n !== 0) return String(v);
+    }
+    return rec.shm || '';
+  }
   function slotFilled(rd) { return rd && (rd.st || Object.values(rd.v || {}).some(v => v !== '' && v != null)); }
   function scheduleType(label) { return ivParts(label).en.replace(/^every\s+/i, '').toLowerCase(); }
 
@@ -102,7 +114,7 @@
   }
   function colLogX(ws, r, N, form, rec) {
     const lg = form.logsheet, P = lg.params.length;
-    put(ws, r, 1, r, N, 'DAILY LOGSHEET    ·    Personel On Duty: ' + (rec.personnel || '') + '    ·    SHM: ' + (rec.shm || ''), { font: { bold: true, size: 10 }, border: false }); r++;
+    put(ws, r, 1, r, N, 'DAILY LOGSHEET    ·    Personel On Duty: ' + (rec.personnel || '') + '    ·    SHM: ' + lastShm(form, rec), { font: { bold: true, size: 10 }, border: false }); r++;
     const h0 = r;
     put(ws, h0, 1, h0 + 2, 1, 'TIME', HD); put(ws, h0, 2, h0 + 2, 2, 'STATUS (1/2/3/4)', HD);
     let i = 0;
@@ -208,10 +220,11 @@
     const defs = [['Text EN :', p => p.en], ['Text ID :', p => p.id || p.en], ['Type :', p => p.opts ? 'T' : 'N'], ['Unit :', p => p.opts ? p.opts.join(' / ') : (p.unit || '')], ['Min :', p => String(p.min || 0)], ['Max :', p => String(p.max || 0)]];
     defs.forEach(([l, fn], i) => { const r = 17 + i; set(r, 1, l, D_LBL); set(r, 2, ''); lg.params.forEach((p, k) => set(r, 3 + k, fn(p))); set(r, cols, ''); });
     set(23, 1, 'Time', D_HDR); set(23, 2, 'Equipment Status (1/2/3/4)', D_HDR); lg.params.forEach((p, k) => set(23, 3 + k, p.en, D_HDR)); set(23, cols, 'Notes', D_HDR);
+    const si = shmIdx(lg), shmV = lastShm(form, rec); /* template DMS: SHM = nilai terakhir yang diinput (bukan 0) */
     lg.times.forEach((t, i) => {
       const r = 24 + i; const rd = (rec.readings || {})[t] || {};
       set(r, 1, t, D_YEL); set(r, 2, rd.st || '', D_YEL);
-      lg.params.forEach((p, k) => { const v = (rd.v || {})[k]; set(r, 3 + k, v == null ? '' : v, D_YEL); });
+      lg.params.forEach((p, k) => { let v = (rd.v || {})[k]; if (k === si) v = slotFilled(rd) ? shmV : ''; set(r, 3 + k, v == null ? '' : v, D_YEL); });
       set(r, cols, rd.note || '', D_YEL);
     });
     return build();
@@ -300,7 +313,7 @@
     const body = lg.times.map((t, ri) => { const rd = (rec.readings || {})[t] || {}; return [t, rd.st || '', ...lg.params.map((p, k) => { const v = (rd.v || {})[k]; if (outOfRange(p, v)) red.push(ri + ':' + (k + 2)); return v == null ? '' : String(v); }), rd.note || '']; });
     const fs = P > 24 ? 5 : P > 12 ? 6 : 7;
     const cs = { 0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 12, halign: 'center' } };
-    doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.text('DAILY LOGSHEET', M, y + 1); doc.setFont('helvetica', 'normal'); doc.text('Personel On Duty: ' + (rec.personnel || '-') + '      SHM: ' + (rec.shm || '-'), M + 40, y + 1);
+    doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.text('DAILY LOGSHEET', M, y + 1); doc.setFont('helvetica', 'normal'); doc.text('Personel On Duty: ' + (rec.personnel || '-') + '      SHM: ' + (lastShm(form, rec) || '-'), M + 40, y + 1);
     doc.autoTable(Object.assign(TB(M), { startY: y + 3, head: [[{ content: 'TIME', rowSpan: 3 }, { content: 'STATUS', rowSpan: 3 }, ...cats, { content: 'CATATAN', rowSpan: 3 }], lg.params.map(p => p.en), lg.params.map(p => p.unit || '')], body,
       styles: { fontSize: fs, cellPadding: 0.8, lineColor: 0, lineWidth: 0.2, textColor: 20, valign: 'middle', halign: 'center' }, headStyles: { fillColor: [232, 238, 244], textColor: 20, fontStyle: 'bold', halign: 'center', fontSize: fs - 0.5 }, columnStyles: cs,
       didParseCell: d => { if (d.section === 'body' && red.includes(d.row.index + ':' + d.column.index)) { d.cell.styles.textColor = [192, 0, 0]; d.cell.styles.fontStyle = 'bold'; } } }));
