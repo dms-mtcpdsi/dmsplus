@@ -58,7 +58,8 @@ main{padding:14px 14px 64px!important}
 .top{background:var(--char);color:#eee;padding:8px max(4vw,14px) 0}
 .top .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1080px;margin:auto}
 .sync{font-size:13px;background:#f0f1f3;padding:4px 12px 4px 10px;border-radius:99px;border:1px solid #e0e3e7;color:#333;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit;min-height:32px}
-.sync:hover{background:#e7eaee}.sync .si{flex:none}
+.sync:hover{background:#e7eaee}
+.sync.ok{background:#e1f5e6;border-color:#a9dbb8;color:#14692c}.sync.ok:hover{background:#d3efda}.sync .si{flex:none}
 #sync.busy .si{animation:spin .8s linear infinite!important}
 nav{display:flex;gap:4px;max-width:1080px;margin:0 auto;overflow-x:auto}
 nav a,nav button{color:#d6d8db;text-decoration:none;padding:12px 22px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;background:none;border:0;font-size:16px;min-height:44px}
@@ -403,7 +404,7 @@ const seeAll = () => !!S.user && S.user.role !== 'rig';
 const SECS = { rig: ['isi', 'riwayat', 'pustaka'], spv: ['riwayat', 'pustaka'], admin: ['isi', 'riwayat', 'pustaka', 'akun'] };
 const homeSec = () => SECS[S.user.role][0];
 const ROLE_L = { rig: 'Rig', spv: 'Supervisor', admin: 'Admin' };
-function setSync(k, v) { S.sync = [k, v]; const el = $('#synctxt'); if (el) el.textContent = t(k, v) + (API.demo ? ' · ' + t('Mode demo') : ''); const b = $('#sync'); if (b) b.classList.toggle('busy', k === 'Menyinkronkan…'); }
+function setSync(k, v) { S.sync = [k, v]; const el = $('#synctxt'); if (el) el.textContent = t(k, v) + (API.demo ? ' · ' + t('Mode demo') : ''); const b = $('#sync'); if (b) { b.classList.toggle('busy', k === 'Menyinkronkan…'); b.classList.toggle('ok', k === 'Tersinkron · {n} entri'); } }
 async function updSync() {
   if (!S.user) { setSync('Belum masuk'); return; }
   const n = (await DB.all('outbox')).length;
@@ -603,6 +604,11 @@ async function doExport(id, type, btn) {
   if (!f) return toast(t('Data atau form tidak ditemukan.'));
   busyOn(); const old = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.textContent = t('Menyiapkan…'); }
   try {
+    if (S.rec && S.rec.id === id && S.dirty && canEdit() && S.rec.date) {   /* simpan otomatis data terbaru sebelum export */
+      const cur = S.rec; ['rig', 'location', 'personnel'].forEach(k => prefs[k] = cur[k]); ls.set('lt_prefs_' + S.user.username, prefs);
+      cur.status = cur.status === 'final' ? 'final' : 'draft'; await saveRec(cur); S.dirty = false; S.restored = false;
+      const y = window.scrollY; render(); window.scrollTo(0, y);
+    }
     const iv = r.kind === 'tasklist' ? E.intervalOf(f, r) : null; const sib = sibling(r);
     const recLog = r.kind === 'logsheet' ? r : (sib && sib.kind === 'logsheet' ? sib : null);
     const recTask = r.kind === 'tasklist' ? r : (sib && sib.kind === 'tasklist' ? sib : null);
@@ -759,7 +765,7 @@ function vFill() {
     h += `<label class="f" style="margin-top:14px">${t('Catatan')}<textarea class="inp" data-h="catatan">${esc(r.catatan || '')}</textarea></label>`;
     h += `<div class="btns sv" style="margin-top:14px"><button class="btn s" data-save="draft">${t('Simpan Draft')}</button><button class="btn s p" data-save="final">${t('Simpan Final')}</button></div>`;
   }
-  h += `<h3 class="sec">${t('Export entri ini')}</h3><div class="btns">${exportBtns(r.id)}<span class="mut" style="font-size:13px">${t('Simpan dulu sebelum export agar data terbaru ikut.')}</span></div>`;
+  h += `<h3 class="sec">${t('Export entri ini')}</h3><div class="btns">${exportBtns(r.id)}</div>`;
   return h;
 }
 function cut(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
